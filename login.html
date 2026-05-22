@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sign in · Countdown Timer GIF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --bg:#0a0a0a;--bg-2:#111;--card:#171717;--card-2:#1f1f1f;
+    --line:#262626;--line-2:#333;--text:#fff;
+    --muted:#8a8a8a;--muted-2:#666;
+    --pink:#ff2d87;--pink-2:#ff70a8;--pink-dim:rgba(255,45,135,.18);
+    --err:#ef4444;--err-dim:rgba(239,68,68,.15);
+    --shadow:0 10px 40px rgba(0,0,0,.5);
+  }
+  html[data-theme=light]{
+    --bg:#f5f5f7;--bg-2:#ebebed;--card:#fff;--card-2:#f2f2f4;
+    --line:#e0e0e3;--line-2:#cacace;--text:#111113;
+    --muted:#6b6b72;--muted-2:#9898a0;
+    --shadow:0 10px 40px rgba(0,0,0,.07);
+  }
+  html,body{
+    margin:0;height:100%;
+    background:
+      radial-gradient(1200px 600px at 80% -10%,rgba(255,45,135,.06),transparent 50%),
+      radial-gradient(900px 500px at -10% 110%,rgba(255,45,135,.04),transparent 50%),
+      var(--bg);
+    color:var(--text);
+    font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:grid;place-items:center;
+  }
+  html[data-theme=light] body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%,rgba(255,45,135,.04),transparent 50%),
+      radial-gradient(900px 500px at -10% 110%,rgba(255,45,135,.03),transparent 50%),
+      var(--bg);
+  }
+  ::selection{background:var(--pink);color:#fff}
+
+  /* Top bar with theme + lang toggles */
+  .top-bar{position:fixed;top:18px;right:18px;display:flex;gap:8px;z-index:10}
+  .theme-btns{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px}
+  .theme-btns button{
+    appearance:none;background:transparent;border:0;color:var(--muted);
+    width:30px;height:30px;border-radius:99px;cursor:pointer;
+    display:grid;place-items:center;transition:background .15s,color .15s;
+  }
+  .theme-btns button:hover{color:var(--text)}
+  .theme-btns button.active{background:var(--card-2);color:var(--text)}
+
+  .lang{
+    display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px;
+  }
+  .lang button{
+    appearance:none;background:transparent;border:0;color:var(--muted);
+    padding:6px 12px;border-radius:99px;font:inherit;font-weight:600;font-size:11.5px;cursor:pointer;
+    letter-spacing:.08em;text-transform:uppercase;
+    transition:background .15s,color .15s;
+  }
+  .lang button:hover{color:var(--text)}
+  .lang button.active{background:var(--text);color:var(--bg)}
+
+  /* Auth card */
+  .auth-wrap{width:100%;max-width:430px;padding:24px}
+  .auth-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:38px 34px 30px;
+    box-shadow:var(--shadow);
+    animation:cardIn .45s cubic-bezier(.2,.8,.25,1);
+  }
+  @keyframes cardIn{
+    from{opacity:0;transform:translateY(12px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+
+  .brand{
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    margin-bottom:30px;
+  }
+  .brand .logo{height:30px;width:auto;display:block;color:var(--text)}
+  .brand small{color:var(--muted);font-weight:500;font-size:12.5px}
+
+  /* Steps with fade */
+  .step{display:none;opacity:0;transition:opacity .25s ease}
+  .step.active{display:block}
+  .step.shown{opacity:1}
+  .step.fading{opacity:0}
+
+  h1{
+    font-size:24px;font-weight:600;
+    margin:0 0 8px;letter-spacing:-.01em;
+    text-align:center;
+  }
+  .sub{
+    font-size:13.5px;color:var(--muted);
+    margin:0 0 26px;line-height:1.55;
+    text-align:center;
+  }
+  .sub b{color:var(--text);font-weight:600;word-break:break-all}
+
+  label{
+    font-size:11.5px;color:var(--muted);
+    display:block;margin-bottom:7px;
+    letter-spacing:.04em;font-weight:500;
+  }
+
+  .input{
+    width:100%;
+    background:var(--card-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:11px;
+    padding:14px 15px;
+    font:inherit;font-size:14.5px;
+    outline:none;
+    transition:border-color .15s,box-shadow .15s,background .15s;
+  }
+  .input:hover{border-color:var(--line-2)}
+  .input:focus{border-color:var(--pink);box-shadow:0 0 0 3px var(--pink-dim)}
+  .input.is-error{border-color:var(--err);box-shadow:0 0 0 3px var(--err-dim);animation:shake .35s}
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    20%,60%{transform:translateX(-5px)}
+    40%,80%{transform:translateX(5px)}
+  }
+
+  .otp-input{
+    text-align:center;
+    font-family:'JetBrains Mono',ui-monospace,monospace;
+    font-size:24px;
+    letter-spacing:14px;
+    font-weight:600;
+    padding:18px 15px 18px 29px; /* compensate letter-spacing on right */
+  }
+
+  .error-msg{
+    margin-top:9px;
+    color:var(--err);
+    font-size:12.5px;
+    min-height:18px;
+    opacity:0;
+    transform:translateY(-3px);
+    transition:opacity .2s,transform .2s;
+  }
+  .error-msg.show{opacity:1;transform:translateY(0)}
+
+  .btn-primary{
+    margin-top:20px;
+    width:100%;
+    appearance:none;border:0;
+    background:linear-gradient(135deg,var(--pink),var(--pink-2));
+    color:#fff;
+    padding:15px 18px;
+    border-radius:12px;
+    font:inherit;font-weight:600;font-size:14.5px;
+    cursor:pointer;
+    box-shadow:0 8px 30px rgba(255,45,135,.32);
+    transition:transform .05s ease,filter .15s,opacity .15s;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+  .btn-primary:hover{filter:brightness(1.06)}
+  .btn-primary:active{transform:translateY(1px)}
+  .btn-primary:disabled{opacity:.6;cursor:not-allowed;filter:grayscale(.3)}
+
+  .spinner{
+    width:16px;height:16px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.3);
+    border-top-color:#fff;
+    animation:spin .7s linear infinite;
+    display:none;
+  }
+  .btn-primary.loading .spinner{display:block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .resend-row{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-top:20px;font-size:12.5px;gap:10px;
+  }
+  .link-btn{
+    appearance:none;background:none;border:0;
+    color:var(--pink);font:inherit;font-size:12.5px;font-weight:500;
+    cursor:pointer;padding:0;
+    transition:color .15s;
+  }
+  .link-btn:hover{color:var(--pink-2)}
+  .link-btn:disabled{color:var(--muted-2);cursor:not-allowed}
+
+  .footer-note{
+    text-align:center;margin-top:22px;
+    font-size:11.5px;color:var(--muted-2);line-height:1.5;
+  }
+
+  /* Success state overlay */
+  .success-flash{
+    position:fixed;inset:0;
+    background:var(--bg);
+    display:none;align-items:center;justify-content:center;
+    z-index:50;animation:flashIn .3s;
+  }
+  .success-flash.show{display:flex}
+  @keyframes flashIn{from{opacity:0}to{opacity:1}}
+  .success-flash .check{
+    width:64px;height:64px;border-radius:50%;
+    background:linear-gradient(135deg,var(--pink),var(--pink-2));
+    display:grid;place-items:center;
+    box-shadow:0 10px 40px rgba(255,45,135,.4);
+  }
+  .success-flash .check svg{width:30px;height:30px;color:#fff}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="theme-btns" id="themeToggle">
+    <button data-theme="system" title="System">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    </button>
+    <button data-theme="light" title="Light">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+    <button data-theme="dark" title="Dark">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+  <div class="lang" id="langToggle">
+    <button data-lang="ru">RU</button>
+    <button data-lang="en">EN</button>
+  </div>
+</div>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 185 33" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-label="Countdown Timer GIF" role="img">
+        <path d="M70.248 7.46676C71.4758 7.46679 72.6689 7.6398 73.8271 7.98727C75.0086 8.33476 76.0746 8.82174 77.0244 9.44723C77.9741 10.0727 78.7503 10.7908 79.3525 11.6015L76.9199 14.1386C76.2251 13.4669 75.5068 12.9108 74.7656 12.4707C74.0475 12.0305 73.3055 11.6945 72.541 11.4629C71.7767 11.2312 71.0124 11.1152 70.248 11.1152C68.997 11.1152 67.8381 11.3352 66.7725 11.7754C65.7301 12.2155 64.8039 12.8296 63.9932 13.6171C63.2055 14.4048 62.5915 15.3318 62.1514 16.3974C61.7112 17.4399 61.4902 18.5869 61.4902 19.8379C61.4903 21.0422 61.7224 22.1887 62.1855 23.2773C62.6489 24.343 63.2858 25.2819 64.0967 26.0927C64.9307 26.9035 65.8807 27.5405 66.9463 28.0039C68.0351 28.4672 69.1821 28.6982 70.3867 28.6982C71.2901 28.6982 72.1472 28.5712 72.958 28.3164C73.7687 28.0384 74.4869 27.6562 75.1123 27.1699C75.7377 26.6834 76.2248 26.1273 76.5723 25.5019C76.9198 24.8532 77.0938 24.1693 77.0938 23.4511V23.2431H70.1777V19.5244H80.9512C80.9975 19.7792 81.0315 20.0342 81.0547 20.289C81.0779 20.5207 81.0898 20.7527 81.0898 20.9843C81.113 21.1927 81.124 21.401 81.124 21.6093C81.124 23.2078 80.846 24.6677 80.29 25.9882C79.734 27.2855 78.958 28.4096 77.9619 29.3593C76.989 30.309 75.8418 31.0502 74.5215 31.583C73.2243 32.0925 71.8111 32.3476 70.2822 32.3476C68.5216 32.3476 66.8766 32.0346 65.3477 31.4091C63.8189 30.7605 62.4756 29.8684 61.3174 28.7334C60.159 27.5982 59.2551 26.2773 58.6064 24.7714C57.9811 23.2427 57.668 21.5982 57.668 19.8379C57.668 18.1004 57.981 16.4784 58.6064 14.9726C59.2551 13.4668 60.1471 12.1578 61.2822 11.0459C62.4406 9.91069 63.7845 9.02976 65.3135 8.40426C66.8424 7.77885 68.4875 7.46676 70.248 7.46676Z"/>
+        <path d="M129.537 7.46676C130.765 7.46676 131.958 7.63984 133.116 7.98727C134.298 8.33476 135.364 8.82173 136.313 9.44723C137.263 10.0727 138.039 10.7908 138.642 11.6015L136.209 14.1386C135.514 13.4668 134.796 12.9108 134.055 12.4707C133.337 12.0306 132.595 11.6945 131.831 11.4629C131.067 11.2312 130.302 11.1152 129.537 11.1152C128.286 11.1152 127.128 11.3353 126.062 11.7754C125.02 12.2155 124.093 12.8295 123.282 13.6171C122.495 14.4048 121.881 15.3318 121.44 16.3974C121 17.4398 120.78 18.587 120.78 19.8379C120.78 21.0423 121.012 22.1887 121.476 23.2773C121.939 24.343 122.576 25.2819 123.387 26.0927C124.221 26.9034 125.171 27.5406 126.236 28.0039C127.325 28.4671 128.472 28.6982 129.677 28.6982C130.58 28.6982 131.437 28.5712 132.248 28.3164C133.059 28.0384 133.777 27.6563 134.402 27.1699C135.028 26.6835 135.514 26.1273 135.861 25.5019C136.209 24.8532 136.383 24.1693 136.383 23.4511V23.2431H129.468V19.5244H140.24C140.287 19.7792 140.322 20.0342 140.345 20.289C140.368 20.5207 140.379 20.7527 140.379 20.9843C140.402 21.1927 140.414 21.401 140.414 21.6093C140.414 23.2078 140.136 24.6677 139.58 25.9882C139.024 27.2855 138.248 28.4095 137.252 29.3593C136.279 30.3091 135.132 31.0502 133.812 31.583C132.514 32.0926 131.101 32.3476 129.572 32.3476C127.812 32.3476 126.167 32.0346 124.638 31.4091C123.109 30.7605 121.765 29.8685 120.606 28.7334C119.448 27.5982 118.545 26.2773 117.896 24.7714C117.271 23.2426 116.958 21.5983 116.958 19.8379C116.958 18.1004 117.271 16.4784 117.896 14.9726C118.545 13.4669 119.436 12.1578 120.571 11.0459C121.73 9.91071 123.074 9.02976 124.603 8.40426C126.131 7.77878 127.777 7.46678 129.537 7.46676Z"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M16.5791 3.83883C20.7768 -0.726014 29.9156 -1.34095 34.7656 2.64742C36.5094 4.07565 37.1464 6.46246 39.6895 6.66988C42.4473 6.89489 45.2265 7.70335 47.9443 8.18453C48.2506 11.6126 47.3039 14.7578 44.9531 17.3584C42.4182 20.3221 38.4088 20.5517 34.7412 21.0644C30.5092 21.6561 28.9058 24.4174 27.8184 27.9296L27.3574 29.4853C27.0989 30.3272 26.8175 31.1637 26.5342 32H16.8184C16.9585 31.703 17.1045 31.4085 17.2588 31.1191C18.0717 29.5942 18.9284 27.8824 19.8105 26.4111C21.4496 23.6777 24.0869 21.2486 27.1084 20.0058C28.7051 19.3555 30.3897 18.8067 32.0879 18.4755C35.5108 17.8048 39.9099 18.1126 42.6387 15.7226C43.4752 14.9898 43.7533 14.2259 44.2744 13.333C42.5312 12.2629 42.3064 11.8797 41.4658 10.1093C39.9879 9.53939 37.1407 9.30862 36.0742 8.70504C35.273 8.25061 34.0418 5.49808 32.6611 4.69625C30.2478 3.29506 27.9188 3.03995 25.2061 3.08199C25.2231 5.70104 25.3442 8.29477 25.3057 10.9306C25.2611 13.9804 25.5463 17.3262 23.1553 19.7353C20.4108 22.4232 15.404 22.3929 12.5986 19.8046C11.6678 18.9455 11.0117 17.4041 10.7451 16.2226C9.28731 17.9248 1.57296 27.8749 0 29.8086V25.4179C5.12973 18.1103 10.5236 10.4592 16.5791 3.83883ZM17.5 9.99996C17.4975 10.9272 17.1282 11.8159 16.4727 12.4716C15.8168 13.1275 14.9275 13.4975 14 13.5V14.5C14.9275 14.5024 15.8168 14.8715 16.4727 15.5273C17.1285 16.1831 17.4976 17.0725 17.5 18H18.5C18.5028 17.0726 18.8726 16.184 19.5283 15.5283C20.1841 14.8725 21.0726 14.5028 22 14.5V13.5C21.0725 13.4975 20.1832 13.1275 19.5273 12.4716C18.8718 11.8159 18.5025 10.9272 18.5 9.99996H17.5Z"/>
+        <path d="M94.9854 11.1504H91.0586V28.5254H94.9854V32H83.3789V28.5254H87.3047V11.1504H83.3789V7.67477H94.9854V11.1504Z"/>
+        <path d="M115.263 11.289H103.239V18.0302H113.699V21.6445H103.239V32H99.4863V7.67477H115.263V11.289Z"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M154.274 7.67477L163.622 32H159.626L157.333 25.9531H147.157L144.857 32H141.034L150.452 7.67477H154.274ZM152.154 12.1923C151.969 12.7946 151.761 13.4317 151.529 14.1035C151.321 14.7752 151.112 15.4123 150.903 16.0146C150.695 16.5938 150.521 17.0807 150.382 17.4746L148.532 22.3398H155.963L154.065 17.3349C153.996 17.1724 153.857 16.779 153.648 16.1543C153.463 15.5288 153.243 14.8337 152.988 14.0693L152.294 11.9843L152.262 11.8837L152.154 12.1923Z"/>
+        <path d="M171.406 22.4433C171.684 23.1615 171.927 23.8105 172.136 24.3896C172.367 24.9688 172.564 25.5017 172.727 25.9882C172.868 26.3919 173 26.778 173.124 27.1464C173.153 27.0505 173.183 26.9536 173.213 26.8564C173.398 26.2542 173.607 25.594 173.839 24.8759C174.094 24.1578 174.395 23.3467 174.742 22.4433L180.128 7.67477H184.507L174.707 32H171.059L161.329 7.67477H165.603L171.406 22.4433Z"/>
+        <path d="M31.1377 6.76363C32.0303 6.76386 32.7544 7.45976 32.7549 8.31832C32.7548 9.17727 32.0306 9.87375 31.1377 9.87398C30.2445 9.87398 29.5196 9.17741 29.5195 8.31832C29.5201 7.45962 30.2448 6.76363 31.1377 6.76363Z"/>
+      </svg>
+    </div>
+
+    <!-- Step 1: Email -->
+    <form id="emailForm" class="step active shown" autocomplete="off" novalidate>
+      <h1 data-i18n="title1">Вход</h1>
+      <p class="sub" data-i18n="sub1">Введите email — пришлём 6-значный код для входа</p>
+
+      <label for="email" data-i18n="emailLabel">Email</label>
+      <input type="email" id="email" class="input" placeholder="you@example.com" autocomplete="email" required />
+      <div class="error-msg" id="emailError"></div>
+
+      <button type="submit" id="emailBtn" class="btn-primary">
+        <div class="spinner"></div>
+        <span class="label" data-i18n="getCode">Получить код</span>
+      </button>
+    </form>
+
+    <!-- Step 2: OTP -->
+    <form id="otpForm" class="step" autocomplete="off" novalidate>
+      <h1 data-i18n="title2">Введите код</h1>
+      <p class="sub"><span data-i18n="sub2">Мы отправили 6-значный код на</span> <b id="emailDisplay"></b></p>
+
+      <label for="otp" data-i18n="otpLabel">Код подтверждения</label>
+      <input type="text" id="otp" class="input otp-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="------" />
+      <div class="error-msg" id="otpError"></div>
+
+      <button type="submit" id="otpBtn" class="btn-primary">
+        <div class="spinner"></div>
+        <span class="label" data-i18n="signIn">Войти</span>
+      </button>
+
+      <div class="resend-row">
+        <button type="button" class="link-btn" id="backBtn" data-i18n="changeEmail">← Изменить email</button>
+        <button type="button" class="link-btn" id="resendBtn" data-i18n="resend">Отправить повторно</button>
+      </div>
+    </form>
+
+    <div class="footer-note" data-i18n="terms">
+      Продолжая, вы соглашаетесь с условиями использования сервиса
+    </div>
+  </div>
+</div>
+
+<div class="success-flash" id="successFlash">
+  <div class="check">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+</div>
+
+<script>
+  // ============ i18n ============
+  const DICT = {
+    ru: {
+      title1: 'Вход',
+      sub1: 'Введите email — пришлём 6-значный код для входа',
+      emailLabel: 'Email',
+      getCode: 'Получить код',
+      sending: 'Отправляем…',
+      title2: 'Введите код',
+      sub2: 'Мы отправили 6-значный код на',
+      otpLabel: 'Код подтверждения',
+      signIn: 'Войти',
+      verifying: 'Проверяем…',
+      changeEmail: '← Изменить email',
+      resend: 'Отправить повторно',
+      resendIn: 'Повторно через %1s',
+      terms: 'Продолжая, вы соглашаетесь с условиями использования сервиса',
+      sdkFail: 'Не удалось загрузить Supabase SDK. Проверьте сеть / блокировщики рекламы.',
+      // Validation
+      invalidEmail: 'Введите корректный email',
+      invalidOtp: 'Код должен состоять из 6 цифр',
+      // Errors
+      errGeneric: 'Что-то пошло не так. Попробуйте ещё раз',
+      errRate: 'Слишком много попыток. Подождите минуту и попробуйте снова',
+      errExpired: 'Код истёк. Запросите новый',
+      errInvalidCode: 'Неверный код. Проверьте и попробуйте ещё раз',
+      errSignupDisabled: 'Регистрация отключена. Включите в Supabase → Authentication → Providers → Email → Enable Sign-ups',
+      errEmailDisabled: 'Email-провайдер отключён. Включите в Supabase → Authentication → Providers → Email',
+      errApiKey: 'Неверный Supabase ключ. Проверьте SUPABASE_ANON_KEY',
+      errNetwork: 'Сетевая ошибка. Проверьте подключение к интернету',
+      errUnauthorized: 'Доступ запрещён. Проверьте настройки проекта Supabase',
+      errPrefix: 'Ошибка: '
+    },
+    en: {
+      title1: 'Sign in',
+      sub1: "Enter your email — we'll send a 6-digit code",
+      emailLabel: 'Email',
+      getCode: 'Get code',
+      sending: 'Sending…',
+      title2: 'Enter the code',
+      sub2: 'We sent a 6-digit code to',
+      otpLabel: 'Verification code',
+      signIn: 'Sign in',
+      verifying: 'Verifying…',
+      changeEmail: '← Change email',
+      resend: 'Resend code',
+      resendIn: 'Resend in %1s',
+      terms: 'By continuing, you agree to the terms of service',
+      sdkFail: 'Failed to load Supabase SDK. Check your network or ad blockers.',
+      // Validation
+      invalidEmail: 'Enter a valid email',
+      invalidOtp: 'The code must be 6 digits',
+      // Errors
+      errGeneric: 'Something went wrong. Please try again',
+      errRate: 'Too many attempts. Wait a minute and try again',
+      errExpired: 'Code expired. Request a new one',
+      errInvalidCode: 'Wrong code. Check and try again',
+      errSignupDisabled: 'Sign-up disabled. Enable in Supabase → Authentication → Providers → Email → Enable Sign-ups',
+      errEmailDisabled: 'Email provider disabled. Enable in Supabase → Authentication → Providers → Email',
+      errApiKey: 'Invalid Supabase key. Check SUPABASE_ANON_KEY',
+      errNetwork: 'Network error. Check your internet connection',
+      errUnauthorized: 'Access denied. Check Supabase project settings',
+      errPrefix: 'Error: '
+    }
+  };
+
+  function detectLang(){
+    const saved = localStorage.getItem('ctg.lang');
+    if (saved === 'ru' || saved === 'en') return saved;
+    const nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+    return nav.startsWith('ru') ? 'ru' : 'en';
+  }
+  let LANG = detectLang();
+  const t = (key) => (DICT[LANG] && DICT[LANG][key]) || key;
+
+  function applyLang(){
+    document.documentElement.lang = LANG;
+    document.title = (LANG === 'ru' ? 'Вход · ' : 'Sign in · ') + 'Countdown Timer GIF';
+    document.querySelectorAll('[data-i18n]').forEach(n => {
+      const v = DICT[LANG][n.getAttribute('data-i18n')];
+      if (v !== undefined) n.textContent = v;
+    });
+    document.querySelectorAll('.lang button').forEach(b => {
+      b.classList.toggle('active', b.dataset.lang === LANG);
+    });
+    // Refresh any state-driven text
+    if (typeof refreshDynamicText === 'function') refreshDynamicText();
+  }
+  document.querySelectorAll('.lang button').forEach(b => {
+    b.addEventListener('click', () => {
+      LANG = b.dataset.lang;
+      localStorage.setItem('ctg.lang', LANG);
+      applyLang();
+    });
+  });
+
+  // ============ Supabase init ============
+  const SUPABASE_URL = 'https://lvrlwqufgzhimdkfazln.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable__5QCtFKiCzF56J_8emUpEA_TR24G47Y';
+
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+    alert(t('sdkFail'));
+    throw new Error('Supabase SDK not loaded');
+  }
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  console.log('[Auth] Supabase client initialised:', SUPABASE_URL);
+
+  // ============ Theme (sync with main app) ============
+  const THEME_KEY = 'ctg.theme';
+  let themePref = localStorage.getItem(THEME_KEY) || 'system';
+  function resolveTheme(){
+    const eff = themePref === 'system'
+      ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+      : themePref;
+    document.documentElement.dataset.theme = eff;
+  }
+  function setTheme(p){
+    themePref = p;
+    localStorage.setItem(THEME_KEY, p);
+    resolveTheme();
+    document.querySelectorAll('.theme-btns button').forEach(b =>
+      b.classList.toggle('active', b.dataset.theme === p));
+  }
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', resolveTheme);
+  resolveTheme();
+  document.querySelectorAll('.theme-btns button').forEach(b => {
+    b.addEventListener('click', () => setTheme(b.dataset.theme));
+    b.classList.toggle('active', b.dataset.theme === themePref);
+  });
+
+  // ============ If already authed → straight to app ============
+  (async () => {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) location.replace('index.html');
+  })();
+
+  // ============ DOM refs ============
+  const $ = id => document.getElementById(id);
+  const emailForm = $('emailForm');
+  const otpForm   = $('otpForm');
+  const emailInput = $('email');
+  const otpInput   = $('otp');
+  const emailBtn = $('emailBtn');
+  const otpBtn   = $('otpBtn');
+  const emailError = $('emailError');
+  const otpError   = $('otpError');
+  const emailDisplay = $('emailDisplay');
+  const resendBtn = $('resendBtn');
+  const backBtn   = $('backBtn');
+  const successFlash = $('successFlash');
+
+  let currentEmail = '';
+  let resendInterval = null;
+
+  // ============ Helpers ============
+  function showError(errEl, inputEl, msg){
+    errEl.textContent = msg;
+    errEl.classList.add('show');
+    if (inputEl) inputEl.classList.add('is-error');
+  }
+  function clearError(errEl, inputEl){
+    errEl.classList.remove('show');
+    if (inputEl) inputEl.classList.remove('is-error');
+  }
+  function setLoading(btn, isLoading, idleText, loadingText){
+    btn.disabled = isLoading;
+    btn.classList.toggle('loading', isLoading);
+    btn.querySelector('.label').textContent = isLoading ? loadingText : idleText;
+  }
+  function isValidEmail(e){
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  }
+  function translateError(msg){
+    if (!msg) return t('errGeneric');
+    const m = String(msg).toLowerCase();
+
+    if (m.includes('rate limit') || m.includes('too many'))
+      return t('errRate');
+    if (m.includes('expired'))
+      return t('errExpired');
+    if (m.includes('invalid') && (m.includes('token') || m.includes('otp') || m.includes('code')))
+      return t('errInvalidCode');
+    if ((m.includes('signup') || m.includes('sign up')) && m.includes('disabled'))
+      return t('errSignupDisabled');
+    if (m.includes('email logins are disabled') || (m.includes('email') && m.includes('provider') && m.includes('disabled')))
+      return t('errEmailDisabled');
+    if (m.includes('invalid api key') || m.includes('invalid jwt') || m.includes('api key found'))
+      return t('errApiKey');
+    if (m.includes('failed to fetch') || m.includes('networkerror') || m.includes('network request failed'))
+      return t('errNetwork');
+    if (m.includes('not authorized') || m.includes('unauthorized'))
+      return t('errUnauthorized');
+    // Fallback — show real error so user knows what to fix
+    return t('errPrefix') + msg;
+  }
+
+  // ============ Step transitions ============
+  function showStep(target){
+    const current = document.querySelector('.step.shown');
+    if (current === target) return;
+    if (current){
+      current.classList.remove('shown');
+      current.classList.add('fading');
+      setTimeout(() => {
+        current.classList.remove('active','fading');
+        target.classList.add('active');
+        // force reflow before adding 'shown' so transition fires
+        void target.offsetWidth;
+        target.classList.add('shown');
+      }, 250);
+    } else {
+      target.classList.add('active','shown');
+    }
+  }
+
+  // ============ Resend countdown ============
+  let _resendSecondsLeft = 0;
+  function startResendCountdown(seconds = 60){
+    resendBtn.disabled = true;
+    _resendSecondsLeft = seconds;
+    const tick = () => {
+      if (_resendSecondsLeft <= 0){
+        clearInterval(resendInterval);
+        resendBtn.disabled = false;
+        resendBtn.textContent = t('resend');
+        _resendSecondsLeft = 0;
+        return;
+      }
+      resendBtn.textContent = t('resendIn').replace('%1', _resendSecondsLeft);
+      _resendSecondsLeft--;
+    };
+    tick();
+    clearInterval(resendInterval);
+    resendInterval = setInterval(tick, 1000);
+  }
+
+  // Called by applyLang() to refresh any text that is state-driven (not just data-i18n)
+  function refreshDynamicText(){
+    if (resendBtn.disabled && _resendSecondsLeft > 0){
+      resendBtn.textContent = t('resendIn').replace('%1', _resendSecondsLeft);
+    } else if (!resendBtn.disabled){
+      resendBtn.textContent = t('resend');
+    }
+  }
+
+  // ============ Step 1: send OTP ============
+  async function sendOtp(email){
+    setLoading(emailBtn, true, t('getCode'), t('sending'));
+    clearError(emailError, emailInput);
+    try {
+      console.log('[Auth] signInWithOtp →', email);
+      const { data, error } = await sb.auth.signInWithOtp({
+        email,
+        options: { shouldCreateUser: true }
+      });
+      console.log('[Auth] response:', { data, error });
+      if (error) throw error;
+      currentEmail = email;
+      emailDisplay.textContent = email;
+      showStep(otpForm);
+      setTimeout(() => otpInput.focus(), 320);
+      startResendCountdown(60);
+    } catch (e) {
+      console.error('[Auth] sendOtp failed:', e);
+      console.error('[Auth] error details:', { message: e.message, status: e.status, name: e.name, code: e.code });
+      showError(emailError, emailInput, translateError(e.message));
+    } finally {
+      setLoading(emailBtn, false, t('getCode'), t('sending'));
+    }
+  }
+
+  emailForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = emailInput.value.trim().toLowerCase();
+    if (!isValidEmail(email)){
+      showError(emailError, emailInput, t('invalidEmail'));
+      return;
+    }
+    await sendOtp(email);
+  });
+  emailInput.addEventListener('input', () => clearError(emailError, emailInput));
+
+  // ============ Step 2: verify OTP ============
+  otpForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const token = otpInput.value.trim();
+    if (!/^\d{6}$/.test(token)){
+      showError(otpError, otpInput, t('invalidOtp'));
+      return;
+    }
+    setLoading(otpBtn, true, t('signIn'), t('verifying'));
+    clearError(otpError, otpInput);
+    try {
+      console.log('[Auth] verifyOtp →', currentEmail, token);
+      const { data, error } = await sb.auth.verifyOtp({
+        email: currentEmail,
+        token,
+        type: 'email'
+      });
+      console.log('[Auth] verify response:', { data, error });
+      if (error) throw error;
+      // Success → show flash and redirect
+      clearInterval(resendInterval);
+      successFlash.classList.add('show');
+      setTimeout(() => location.replace('index.html'), 600);
+    } catch (e) {
+      console.error('[Auth] verifyOtp failed:', e);
+      showError(otpError, otpInput, translateError(e.message));
+      setLoading(otpBtn, false, t('signIn'), t('verifying'));
+    }
+  });
+  otpInput.addEventListener('input', () => {
+    otpInput.value = otpInput.value.replace(/\D/g,'').slice(0,6);
+    clearError(otpError, otpInput);
+  });
+
+  // ============ Resend & back ============
+  resendBtn.addEventListener('click', async () => {
+    if (resendBtn.disabled) return;
+    await sendOtp(currentEmail);
+  });
+  backBtn.addEventListener('click', () => {
+    clearInterval(resendInterval);
+    showStep(emailForm);
+    setTimeout(() => emailInput.focus(), 320);
+  });
+
+  // ============ Initial lang + focus ============
+  applyLang();
+  emailInput.focus();
+</script>
+
+</body>
+</html>
