@@ -431,8 +431,8 @@
     <div class="section">
       <label data-i18n="timerMode">Режим таймера</label>
       <div class="seg" id="modeSeg">
-        <button class="active" data-mode="date" data-i18n="modeDate">До даты</button>
-        <button data-mode="duration" data-i18n="modeDuration">Длительность</button>
+        <button class="active" data-mode="duration" data-i18n="modeDuration">Длительность</button>
+        <button data-mode="date" data-i18n="modeDate">До даты</button>
       </div>
 
       <div class="field show-date" style="margin-top:12px">
@@ -958,7 +958,8 @@ function initApp() {
   els.targetDate.value = defDT.date;
   els.targetTime.value = defDT.time;
 
-  let MODE = 'date';
+  let MODE = 'duration';
+  document.body.dataset.mode = MODE;
   document.querySelectorAll('#modeSeg button').forEach(b => {
     b.addEventListener('click', () => {
       MODE = b.dataset.mode;
@@ -1480,14 +1481,16 @@ function initApp() {
   function startTicker() {
     if (rafId) cancelAnimationFrame(rafId);
     function loop() {
-      if (MODE === 'date') {
-        if (els.style.value === 'flip') {
-          render();
-        } else {
-          const s = Math.floor(Date.now() / 1000);
-          if (s !== lastTickedSec) { lastTickedSec = s; render(); }
-        }
+      const isFlip = els.style.value === 'flip';
+      if (isFlip) {
+        // Flip animates every frame regardless of mode
+        render();
+      } else if (MODE === 'date') {
+        // Date+static: re-render once per second (countdown changes)
+        const s = Math.floor(Date.now() / 1000);
+        if (s !== lastTickedSec) { lastTickedSec = s; render(); }
       }
+      // Duration+static: value is fixed — only re-renders via event listeners
       rafId = requestAnimationFrame(loop);
     }
     rafId = requestAnimationFrame(loop);
@@ -1694,7 +1697,7 @@ function initApp() {
 }
 </script>
 
-<div class="ver-badge">v1.1</div>
+<div class="ver-badge">v1.2</div>
 <style>
   .ver-badge{
     position:fixed;bottom:14px;left:18px;z-index:100;
