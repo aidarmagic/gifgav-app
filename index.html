@@ -461,10 +461,6 @@
     <div class="section">
       <div class="row">
         <div class="field">
-          <label data-i18n="width">Ширина, px</label>
-          <input type="number" id="width" min="200" max="1200" value="600" />
-        </div>
-        <div class="field">
           <label data-i18n="fps">Кадров в секунду</label>
           <select id="fps">
             <option value="1">1</option>
@@ -905,7 +901,6 @@ function initApp() {
     durValue: $('durValue'), durUnit: $('durUnit'),
     gifDuration: $('gifDuration'), fps: $('fps'),
     loopGif: $('loopGif'),
-    width: $('width'),
     units: $('units'), separator: $('separator'),
     transparentBg: $('transparentBg'),
     bg: $('bg'), bgText: $('bgText'),
@@ -1135,6 +1130,46 @@ function initApp() {
     const digitBlock = useBoxes ? (digitSize + padX) : digitSize;
     const labelBlock = showLabels ? (GAP_DL + labelSize) : 0;
     return Math.round(digitBlock + labelBlock + PAD_Y * 2);
+  }
+
+  // Auto-width: measure content width then add PAD_Y on each side
+  function computeAutoWidth() {
+    const tmp = document.createElement('canvas');
+    const g = tmp.getContext('2d');
+    const mode = els.units.value;
+    const keys = unitsList(mode);
+    const fontName = els.font.value;
+    const digitSize = +els.digitSize.value;
+    const weight = els.bold.value;
+    const useBoxes = (els.style.value !== 'text');
+    const padX = +els.padX.value;
+    const gap = +els.gap.value;
+    const sep = sepText();
+
+    g.font = `${weight} ${digitSize}px "${fontName}", monospace`;
+
+    let totalW;
+    if (useBoxes) {
+      // Fixed-width boxes: same logic as drawFrame
+      let maxDigitW = 0;
+      for (let i = 0; i <= 9; i++) maxDigitW = Math.max(maxDigitW, g.measureText(String(i)).width);
+      const intSec = Math.floor(previewSecondsFrac());
+      const parts = secondsToParts(intSec);
+      const maxDigitCount = Math.max(...keys.map(k => valueFor(parts, k, mode).length));
+      const segW = maxDigitW * maxDigitCount + padX * 2;
+      totalW = segW * keys.length + gap * (keys.length - 1);
+    } else {
+      // Text mode: measure actual text
+      const intSec = Math.floor(previewSecondsFrac());
+      const parts = secondsToParts(intSec);
+      const segWidths = keys.map(k => g.measureText(valueFor(parts, k, mode)).width);
+      const sepW = sep ? g.measureText(sep).width : 0;
+      totalW = segWidths.reduce((a, b) => a + b, 0);
+      if (sep) totalW += (sepW + gap) * (keys.length - 1);
+      else     totalW += gap * (keys.length - 1);
+    }
+
+    return Math.round(totalW + PAD_Y * 2);
   }
 
   // 1-bit alpha threshold → sentinel transparency for GIF (removes color halos)
@@ -1447,7 +1482,7 @@ function initApp() {
   // ====================================================================
   // Preview
   // ====================================================================
-  // Fractional seconds remaining (used by flip-mode interpolation)
+  // For GIF generation: exact start point (date = time-to-target, duration = full value)
   function currentStartSecondsFrac() {
     if (MODE === 'date') {
       const dateStr = els.targetDate.value;
@@ -1460,19 +1495,25 @@ function initApp() {
       return durationSeconds();
     }
   }
-  // Integer seconds (for non-flip GIF stepping)
   function currentStartSeconds() {
     return Math.floor(currentStartSecondsFrac());
   }
 
+  // For preview: in duration mode simulate a live countdown so the preview ticks
+  function previewSecondsFrac() {
+    if (MODE === 'date') return currentStartSecondsFrac();
+    const durSec = durationSeconds();
+    if (durSec <= 0) return 0;
+    const elapsed = (Date.now() / 1000) % durSec;
+    return durSec - elapsed;
+  }
+
   function render() {
-    const W = clamp(+els.width.value || 600, 200, 1200);
+    const W = computeAutoWidth();
     const H = computeHeight();
     canvas.width = W; canvas.height = H;
     els.sizePill.textContent = `${W} × ${H}`;
-
-    const startSecFrac = currentStartSecondsFrac();
-    drawFrame(canvas, startSecFrac);
+    drawFrame(canvas, previewSecondsFrac());
   }
 
   // Preview loop: rAF for smooth flip animation, otherwise once per second
@@ -1481,16 +1522,12 @@ function initApp() {
   function startTicker() {
     if (rafId) cancelAnimationFrame(rafId);
     function loop() {
-      const isFlip = els.style.value === 'flip';
-      if (isFlip) {
-        // Flip animates every frame regardless of mode
-        render();
-      } else if (MODE === 'date') {
-        // Date+static: re-render once per second (countdown changes)
+      if (els.style.value === 'flip') {
+        render(); // every frame — smooth flip animation in both modes
+      } else {
         const s = Math.floor(Date.now() / 1000);
         if (s !== lastTickedSec) { lastTickedSec = s; render(); }
       }
-      // Duration+static: value is fixed — only re-renders via event listeners
       rafId = requestAnimationFrame(loop);
     }
     rafId = requestAnimationFrame(loop);
@@ -1586,7 +1623,7 @@ function initApp() {
   els.downloadGif.addEventListener('click', () => {
     if (!lastGifURL) return;
     const a = document.createElement('a');
-    const W = +els.width.value, H = computeHeight();
+    const W = computeAutoWidth(), H = computeHeight();
     const dur = +els.gifDuration.value;
     a.href = lastGifURL;
     a.download = `countdown-${W}x${H}-${dur}s.gif`;
@@ -1602,7 +1639,7 @@ function initApp() {
     els.overlay.classList.add('active');
     setProgress(DICT[LANG].encoding, 0);
 
-    const W = +els.width.value, H = computeHeight();
+    const W = computeAutoWidth(), H = computeHeight();
     const dur = clamp(+els.gifDuration.value || 10, 2, 60);
     const fps = +els.fps.value;
     const totalFrames = dur * fps;
@@ -1697,7 +1734,7 @@ function initApp() {
 }
 </script>
 
-<div class="ver-badge">v1.2</div>
+<div class="ver-badge">v1.3</div>
 <style>
   .ver-badge{
     position:fixed;bottom:14px;left:18px;z-index:100;
