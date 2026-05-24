@@ -11,37 +11,29 @@
 <style>
   *,*::before,*::after{box-sizing:border-box}
   :root{
-    --bg:#0a0a0a;--bg-2:#111;--card:#171717;--card-2:#1f1f1f;
-    --line:#262626;--line-2:#333;--text:#fff;
-    --muted:#8a8a8a;--muted-2:#666;
-    --pink:#ff2d87;--pink-2:#ff70a8;--pink-dim:rgba(255,45,135,.18);
+    /* Light (default) */
+    --bg:#f0ece6;--card:#fff;--card-2:#f5f3f0;
+    --line:rgba(30,30,30,0.12);--line-2:rgba(30,30,30,0.20);
+    --text:#1a1814;--muted:#6b6560;--muted-2:#9b9690;
+    --accent:#44B1FF;--accent-dim:rgba(68,177,255,.18);
     --err:#ef4444;--err-dim:rgba(239,68,68,.15);
-    --shadow:0 10px 40px rgba(0,0,0,.5);
+    --shadow:0 4px 32px rgba(0,0,0,.10);
   }
-  html[data-theme=light]{
-    --bg:#f5f5f7;--bg-2:#ebebed;--card:#fff;--card-2:#f2f2f4;
-    --line:#e0e0e3;--line-2:#cacace;--text:#111113;
-    --muted:#6b6b72;--muted-2:#9898a0;
-    --shadow:0 10px 40px rgba(0,0,0,.07);
+  html[data-theme=dark]{
+    --bg:#0a0a0a;--card:#171717;--card-2:#1f1f1f;
+    --line:rgba(255,255,255,0.10);--line-2:rgba(255,255,255,0.16);
+    --text:#fff;--muted:#8a8a8a;--muted-2:#666;
+    --shadow:0 10px 40px rgba(0,0,0,.5);
   }
   html,body{
     margin:0;height:100%;
-    background:
-      radial-gradient(1200px 600px at 80% -10%,rgba(255,45,135,.06),transparent 50%),
-      radial-gradient(900px 500px at -10% 110%,rgba(255,45,135,.04),transparent 50%),
-      var(--bg);
+    background:var(--bg);
     color:var(--text);
     font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
     -webkit-font-smoothing:antialiased;
     display:grid;place-items:center;
   }
-  html[data-theme=light] body{
-    background:
-      radial-gradient(1200px 600px at 80% -10%,rgba(255,45,135,.04),transparent 50%),
-      radial-gradient(900px 500px at -10% 110%,rgba(255,45,135,.03),transparent 50%),
-      var(--bg);
-  }
-  ::selection{background:var(--pink);color:#fff}
+  ::selection{background:var(--accent);color:#fff}
 
   /* Top bar with theme + lang toggles */
   .top-bar{position:fixed;top:18px;right:18px;display:flex;gap:8px;z-index:10}
@@ -67,12 +59,12 @@
   .lang button.active{background:var(--text);color:var(--bg)}
 
   /* Auth card */
-  .auth-wrap{width:100%;max-width:430px;padding:24px}
+  .auth-wrap{width:100%;max-width:420px;padding:20px}
   .auth-card{
     background:var(--card);
     border:1px solid var(--line);
-    border-radius:22px;
-    padding:38px 34px 30px;
+    border-radius:24px;
+    padding:32px;
     box-shadow:var(--shadow);
     animation:cardIn .45s cubic-bezier(.2,.8,.25,1);
   }
@@ -82,11 +74,11 @@
   }
 
   .brand{
-    display:flex;flex-direction:column;align-items:center;gap:6px;
-    margin-bottom:30px;
+    display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;
+    margin-bottom:32px;
   }
-  .brand .logo{height:30px;width:auto;display:block;color:var(--text)}
-  .brand small{color:var(--muted);font-weight:500;font-size:12.5px}
+  .brand .logo{height:26px;width:auto;display:block;color:var(--text)}
+  .brand-name{font-size:17px;font-weight:700;letter-spacing:.04em;color:var(--text)}
 
   /* Steps with fade */
   .step{display:none;opacity:0;transition:opacity .25s ease}
@@ -95,37 +87,37 @@
   .step.fading{opacity:0}
 
   h1{
-    font-size:24px;font-weight:600;
-    margin:0 0 8px;letter-spacing:-.01em;
+    font-size:26px;font-weight:700;
+    margin:0 0 10px;letter-spacing:-.02em;
     text-align:center;
   }
   .sub{
     font-size:13.5px;color:var(--muted);
-    margin:0 0 26px;line-height:1.55;
+    margin:0 0 16px;line-height:1.55;
     text-align:center;
   }
   .sub b{color:var(--text);font-weight:600;word-break:break-all}
 
   label{
-    font-size:11.5px;color:var(--muted);
+    font-size:12px;color:var(--muted);
     display:block;margin-bottom:7px;
-    letter-spacing:.04em;font-weight:500;
+    letter-spacing:.03em;font-weight:500;
   }
 
   .input{
     width:100%;
-    background:var(--card-2);
+    background:var(--card);
     border:1px solid var(--line);
     color:var(--text);
-    border-radius:11px;
-    padding:14px 15px;
-    font:inherit;font-size:14.5px;
+    border-radius:12px;
+    padding:14px 16px;
+    font:inherit;font-size:15px;
     outline:none;
-    transition:border-color .15s,box-shadow .15s,background .15s;
+    transition:border-color .15s,box-shadow .15s;
   }
   .input:hover{border-color:var(--line-2)}
-  .input:focus{border-color:var(--pink);box-shadow:0 0 0 3px var(--pink-dim)}
-  .input.is-error{border-color:var(--err);box-shadow:0 0 0 3px var(--err-dim);animation:shake .35s}
+  .input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+  .input.is-error{border-color:var(--err)!important;box-shadow:0 0 0 3px var(--err-dim)!important;animation:shake .35s}
   @keyframes shake{
     0%,100%{transform:translateX(0)}
     20%,60%{transform:translateX(-5px)}
@@ -153,16 +145,15 @@
   .error-msg.show{opacity:1;transform:translateY(0)}
 
   .btn-primary{
-    margin-top:20px;
+    margin-top:16px;
     width:100%;
     appearance:none;border:0;
-    background:linear-gradient(135deg,var(--pink),var(--pink-2));
-    color:#fff;
+    background:var(--accent);
+    color:#1E1E1E;
     padding:15px 18px;
-    border-radius:12px;
-    font:inherit;font-weight:600;font-size:14.5px;
+    border-radius:99px;
+    font:inherit;font-weight:600;font-size:15px;
     cursor:pointer;
-    box-shadow:0 8px 30px rgba(255,45,135,.32);
     transition:transform .05s ease,filter .15s,opacity .15s;
     display:flex;align-items:center;justify-content:center;gap:10px;
   }
@@ -186,16 +177,16 @@
   }
   .link-btn{
     appearance:none;background:none;border:0;
-    color:var(--pink);font:inherit;font-size:12.5px;font-weight:500;
+    color:var(--accent);font:inherit;font-size:12.5px;font-weight:500;
     cursor:pointer;padding:0;
     transition:color .15s;
   }
-  .link-btn:hover{color:var(--pink-2)}
+  .link-btn:hover{filter:brightness(.85)}
   .link-btn:disabled{color:var(--muted-2);cursor:not-allowed}
 
   .footer-note{
-    text-align:center;margin-top:22px;
-    font-size:11.5px;color:var(--muted-2);line-height:1.5;
+    text-align:center;margin-top:16px;
+    font-size:12px;color:var(--muted-2);line-height:1.5;
   }
 
   /* Success state overlay */
@@ -209,9 +200,9 @@
   @keyframes flashIn{from{opacity:0}to{opacity:1}}
   .success-flash .check{
     width:64px;height:64px;border-radius:50%;
-    background:linear-gradient(135deg,var(--pink),var(--pink-2));
+    background:var(--accent);
     display:grid;place-items:center;
-    box-shadow:0 10px 40px rgba(255,45,135,.4);
+    box-shadow:0 10px 40px rgba(68,177,255,.4);
   }
   .success-flash .check svg{width:30px;height:30px;color:#fff}
 </style>
@@ -249,14 +240,15 @@
         <path d="M171.406 22.4433C171.684 23.1615 171.927 23.8105 172.136 24.3896C172.367 24.9688 172.564 25.5017 172.727 25.9882C172.868 26.3919 173 26.778 173.124 27.1464C173.153 27.0505 173.183 26.9536 173.213 26.8564C173.398 26.2542 173.607 25.594 173.839 24.8759C174.094 24.1578 174.395 23.3467 174.742 22.4433L180.128 7.67477H184.507L174.707 32H171.059L161.329 7.67477H165.603L171.406 22.4433Z"/>
         <path d="M31.1377 6.76363C32.0303 6.76386 32.7544 7.45976 32.7549 8.31832C32.7548 9.17727 32.0306 9.87375 31.1377 9.87398C30.2445 9.87398 29.5196 9.17741 29.5195 8.31832C29.5201 7.45962 30.2448 6.76363 31.1377 6.76363Z"/>
       </svg>
+      <span class="brand-name">GIFGAV</span>
     </div>
 
     <!-- Step 1: Email -->
     <form id="emailForm" class="step active shown" autocomplete="off" novalidate>
       <h1 data-i18n="title1">Вход</h1>
-      <p class="sub" data-i18n="sub1">Введите email — пришлём 6-значный код для входа</p>
+      <p class="sub" data-i18n="sub1">Введите почту — пришлём 6-значный код для входа</p>
 
-      <label for="email" data-i18n="emailLabel">Email</label>
+      <label for="email" data-i18n="emailLabel">Почта</label>
       <input type="email" id="email" class="input" placeholder="you@example.com" autocomplete="email" required />
       <div class="error-msg" id="emailError"></div>
 
@@ -303,8 +295,8 @@
   const DICT = {
     ru: {
       title1: 'Вход',
-      sub1: 'Введите email — пришлём 6-значный код для входа',
-      emailLabel: 'Email',
+      sub1: 'Введите почту — пришлём 6-значный код для входа',
+      emailLabel: 'Почта',
       getCode: 'Получить код',
       sending: 'Отправляем…',
       title2: 'Введите код',
