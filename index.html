@@ -28,18 +28,19 @@
     --bg-2:#111;
     --card:#171717;
     --card-2:#1f1f1f;
-    --line:#262626;
-    --line-2:#333;
+    --line:rgba(255,255,255,0.10);
+    --line-2:rgba(255,255,255,0.16);
     --text:#fff;
     --muted:#8a8a8a;
     --muted-2:#666;
-    --accent:#3b82f6;
-    --accent-2:#60a5fa;
-    --accent-dim:rgba(59,130,246,.18);
+    --accent:#44B1FF;
+    --accent-dim:rgba(68,177,255,.18);
     --ok:#22c55e;
     --shadow: 0 10px 40px rgba(0,0,0,.5);
     --radius: 20px;
     --radius-sm: 12px;
+    --btn-sec-bg: rgba(255,255,255,0.07);
+    --btn-sec-text: #fff;
   }
   html,body{
     margin:0;height:100%;
@@ -85,19 +86,7 @@
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
     padding:24px;box-shadow:var(--shadow);
   }
-  .card h2{
-    font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);
-    margin:0 0 18px;font-weight:600;display:flex;align-items:center;gap:10px;
-  }
-  .card h2 .badge{
-    width:30px;height:30px;border-radius:50%;background:var(--card-2);border:1px solid var(--line);
-    display:grid;place-items:center;color:var(--text);
-  }
-  .card h2 .badge svg{width:14px;height:14px}
-  .card h2 .right{margin-left:auto;font-size:11px;color:var(--muted-2);font-weight:500;letter-spacing:.08em}
-
-  .section{margin-bottom:22px}
-  .section:last-child{margin-bottom:0}
+  .section{margin-bottom:0}
 
   /* ---- Form controls ---- */
   .field{margin-bottom:12px}
@@ -152,37 +141,37 @@
 
   /* Buttons */
   button.btn{
-    appearance:none;border:1px solid var(--line);background:var(--card-2);color:var(--text);
-    padding:13px 18px;border-radius:99px;font:inherit;font-weight:600;cursor:pointer;font-size:14px;
-    transition:transform .05s ease, background .15s, border-color .15s, opacity .15s;
-    display:inline-flex;align-items:center;gap:10px;
+    appearance:none;border:1px solid var(--line);background:var(--btn-sec-bg);color:var(--btn-sec-text);
+    padding:11px 18px;border-radius:99px;font:inherit;font-weight:600;cursor:pointer;font-size:13.5px;
+    transition:transform .05s ease, filter .15s, opacity .15s;
+    display:inline-flex;align-items:center;gap:8px;
   }
-  button.btn:hover{border-color:var(--line-2);background:var(--card)}
+  button.btn:hover{filter:brightness(.96)}
   button.btn:active{transform:translateY(1px)}
   button.btn:disabled{opacity:.5;cursor:not-allowed}
 
   button.btn.primary{
     background:var(--accent);
-    color:#fff;border-color:transparent;
-    box-shadow:0 4px 20px rgba(59,130,246,.35);
+    color:#1E1E1E;border:1px solid var(--line);
   }
-  button.btn.primary:hover{filter:brightness(1.08);background:var(--accent)}
+  button.btn.primary:hover{filter:brightness(1.06)}
 
-  button.btn.white{background:#fff;color:#000;border-color:#fff}
-  button.btn.white:hover{background:#f0f0f0;border-color:#f0f0f0}
+  button.btn .ico{width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.14);display:grid;place-items:center}
+  button.btn .ico svg{width:11px;height:11px}
 
-  button.btn .ico{width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.18);display:grid;place-items:center}
-  button.btn .ico svg{width:12px;height:12px}
+  /* Small secondary buttons (font loaders etc) */
+  .btn-sec{
+    appearance:none;background:var(--btn-sec-bg);border:1px solid var(--line);color:var(--muted);
+    padding:8px 12px;border-radius:8px;font:inherit;font-size:12px;font-weight:500;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;
+    transition:color .15s,filter .15s;
+  }
+  .btn-sec:hover{color:var(--text);filter:brightness(.97)}
+  .btn-sec svg{flex:none}
 
   /* ---- Preview ---- */
-  .preview-card{padding:24px}
-  .preview-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-  .preview-title{display:flex;align-items:center;gap:10px;font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:600}
-  .preview-title .badge{
-    width:30px;height:30px;border-radius:50%;background:var(--card-2);border:1px solid var(--line);
-    display:grid;place-items:center;color:var(--text);
-  }
-  .preview-title .badge svg{width:14px;height:14px}
+  .preview-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .preview-head-title{font-size:14px;font-weight:600;color:var(--text)}
   .size-pill{
     padding:5px 11px;border:1px solid var(--line);border-radius:99px;font-size:11.5px;
     color:var(--muted);background:var(--card-2);font-family:'JetBrains Mono',monospace;
@@ -202,11 +191,12 @@
   }
   .stage canvas{max-width:100%;height:auto;display:block;border-radius:6px}
 
-  /* Result */
-  .result{display:none;margin-top:18px;align-items:center;gap:18px;flex-wrap:wrap}
-  .result.show{display:flex}
-  .result .gif-box{
-    border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px;background:var(--card-2);
+  /* GIF result card */
+  .result{display:none}
+  .result.show{display:block}
+  .result .gif-stage{
+    border-radius:var(--radius-sm);overflow:hidden;
+    background-color:#0d0d0d;
     background-image:
       linear-gradient(45deg,#1a1a1a 25%,transparent 25%),
       linear-gradient(-45deg,#1a1a1a 25%,transparent 25%),
@@ -214,35 +204,61 @@
       linear-gradient(-45deg,transparent 75%,#1a1a1a 75%);
     background-size:18px 18px;
     background-position:0 0,0 9px,9px -9px,-9px 0;
+    display:flex;align-items:center;justify-content:center;
+    min-height:100px;
   }
-  .result .gif-box img{display:block;max-width:380px;max-height:200px;border-radius:6px}
-  .result .info{display:flex;flex-direction:column;gap:10px}
-  .result .info .meta{color:var(--muted);font-size:12.5px;display:flex;flex-direction:column;gap:3px}
-  .result .info .meta b{color:var(--text);font-weight:600}
+  html[data-theme=light] .result .gif-stage{
+    background-color:#e8e4de;
+    background-image:
+      linear-gradient(45deg,#dad6d0 25%,transparent 25%),
+      linear-gradient(-45deg,#dad6d0 25%,transparent 25%),
+      linear-gradient(45deg,transparent 75%,#dad6d0 75%),
+      linear-gradient(-45deg,transparent 75%,#dad6d0 75%);
+  }
+  .result .gif-stage img{display:block;max-width:100%;height:auto;border-radius:4px}
+  .result-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap}
+  .meta-text{font-size:12.5px;color:var(--muted);line-height:1.6}
 
   /* Actions */
-  .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
   .status{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12.5px;margin-top:14px}
   .progress{
     flex:1;height:5px;background:var(--card-2);border-radius:99px;overflow:hidden;border:1px solid var(--line);
   }
   .progress > div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .2s}
 
-  /* Foldable section */
+  /* Top-level panel sections (left sidebar) */
+  .panel-fold{border-bottom:1px solid var(--line)}
+  .panel-fold:last-child{border-bottom:0}
+  .panel-fold > summary{
+    list-style:none;cursor:pointer;user-select:none;
+    padding:15px 0;font-size:13.5px;font-weight:600;color:var(--text);
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+  .panel-fold > summary::-webkit-details-marker{display:none}
+  .panel-fold > summary::after{
+    content:'';flex:none;width:7px;height:7px;
+    border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);
+    transform:rotate(45deg);transition:transform .2s;
+  }
+  .panel-fold[open] > summary::after{transform:rotate(-135deg)}
+  .panel-body{padding-bottom:16px;display:flex;flex-direction:column;gap:12px}
+
+  /* Sub-fold inside panel (Блоки) */
   details.fold{
-    border:1px solid var(--line);border-radius:14px;background:var(--card-2);padding:0 16px;margin-top:10px;
+    border:1px solid var(--line);border-radius:12px;background:var(--card-2);padding:0 14px;
   }
   details.fold > summary{
-    cursor:pointer;padding:14px 0;font-weight:600;font-size:13px;color:var(--text);list-style:none;
+    cursor:pointer;padding:11px 0;font-weight:600;font-size:12.5px;color:var(--text);list-style:none;
     display:flex;align-items:center;justify-content:space-between;gap:10px;
   }
   details.fold > summary::-webkit-details-marker{display:none}
   details.fold > summary::after{
-    content:'';width:8px;height:8px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);
+    content:'';width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);
     transform:rotate(45deg);transition:transform .2s;
   }
   details.fold[open] > summary::after{transform:rotate(-135deg)}
-  details.fold[open]{padding-bottom:16px}
+  details.fold[open]{padding-bottom:14px}
 
   /* Help text */
   .help{font-size:12px;color:var(--muted);line-height:1.55;margin-top:8px}
@@ -296,8 +312,7 @@
     transition:color .15s, border-color .15s;
   }
   .btn-mini:hover{color:var(--text);border-color:var(--line-2)}
-  .btn-mini svg{flex:none}
-  .font-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .font-stack{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 
   /* Hide-on-mode */
   .show-date,.show-duration{display:none}
@@ -313,9 +328,10 @@
   /* ---- Light theme ---- */
   html[data-theme=light]{
     --bg:#f0ece6;--bg-2:#e6e2db;--card:#fff;--card-2:#f5f3f0;
-    --line:#e2ddd7;--line-2:#ccc8c2;--text:#1a1814;
+    --line:rgba(30,30,30,0.12);--line-2:rgba(30,30,30,0.20);--text:#1a1814;
     --muted:#6b6560;--muted-2:#9b9690;
     --shadow:0 4px 24px rgba(0,0,0,.08);
+    --btn-sec-bg:#F2EFE9;--btn-sec-text:#1E1E1E;
   }
   html[data-theme=light] body{background:var(--bg)}
   html[data-theme=light] header{background:rgba(240,236,230,.88);backdrop-filter:blur(12px)}
@@ -414,258 +430,271 @@
 
   <!-- ============ CONTROLS ============ -->
   <aside class="card" id="controls">
-    <h2>
-      <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
-      <span data-i18n="settings">Настройки</span>
-    </h2>
 
-    <!-- TIMER -->
-    <div class="section">
-      <label data-i18n="timerMode">Режим таймера</label>
-      <div class="seg" id="modeSeg">
-        <button class="active" data-mode="duration" data-i18n="modeDuration">Длительность</button>
-        <button data-mode="date" data-i18n="modeDate">До даты</button>
-      </div>
+    <!-- 1. Настройки -->
+    <details class="panel-fold" open>
+      <summary><span data-i18n="settings">Настройки</span></summary>
+      <div class="panel-body">
 
-      <div class="field show-date" style="margin-top:12px">
-        <label data-i18n="targetDate">Дата и время окончания</label>
-        <div class="row">
-          <input type="date" id="targetDate" />
-          <input type="time" id="targetTime" />
-        </div>
-      </div>
-
-      <div class="field show-duration" style="margin-top:12px">
-        <label data-i18n="duration">Длительность</label>
-        <div class="row">
-          <select id="durUnit">
-            <option value="d" data-i18n="unitDays">Дни</option>
-            <option value="h" data-i18n="unitHours">Часы</option>
-            <option value="m" data-i18n="unitMinutes">Минуты</option>
-            <option value="s" data-i18n="unitSeconds">Секунды</option>
-          </select>
-          <input type="number" id="durValue" min="1" max="365" value="2" />
-        </div>
-      </div>
-    </div>
-
-    <!-- LAYOUT -->
-    <div class="section">
-      <div class="row">
         <div class="field">
-          <label data-i18n="fps">Кадров в секунду</label>
-          <select id="fps">
-            <option value="1">1</option>
-            <option value="2" selected>2</option>
-            <option value="4">4</option>
-            <option value="5">5</option>
-            <option value="10">10</option>
-            <option value="12">12</option>
-            <option value="15">15</option>
-            <option value="24">24</option>
-          </select>
-        </div>
-      </div>
-      <div class="row">
-        <div class="field">
-          <label data-i18n="segments">Сегменты</label>
-          <select id="units">
-            <option value="dhms" data-i18n="segDHMS">Д : Ч : М : С</option>
-            <option value="hms" data-i18n="segHMS">Ч : М : С</option>
-            <option value="ms" data-i18n="segMS">М : С</option>
-          </select>
-        </div>
-        <div class="field">
-          <label data-i18n="separator">Разделитель</label>
-          <select id="separator">
-            <option value="colon" data-i18n="sepColon">«:» двоеточие</option>
-            <option value="space" data-i18n="sepSpace">пробел</option>
-            <option value="none" data-i18n="sepNone">нет</option>
-          </select>
-        </div>
-      </div>
-      <div class="field">
-        <label data-i18n="gap">Отступ между значениями, px</label>
-        <div class="slider-row">
-          <input type="range" id="gapRange" min="0" max="120" value="12" />
-          <input type="number" id="gap" min="0" max="120" value="12" />
-        </div>
-      </div>
-      <div class="field">
-        <label data-i18n="gifLength">Длительность GIF, сек</label>
-        <input type="number" id="gifDuration" min="2" max="60" value="10" />
-      </div>
-      <div class="field">
-        <label class="switch" style="margin-bottom:0">
-          <input type="checkbox" id="loopGif" checked />
-          <span class="track"></span>
-          <span data-i18n="loopGif">Зациклить GIF (бесконечный повтор)</span>
-        </label>
-      </div>
-    </div>
-
-    <!-- DESIGN -->
-    <div class="section">
-      <div class="field">
-        <label class="switch" style="margin-bottom:0">
-          <input type="checkbox" id="transparentBg" checked />
-          <span class="track"></span>
-          <span data-i18n="transparentBg">Прозрачный фон GIF</span>
-        </label>
-      </div>
-
-      <div class="field hide-on-transparent" id="bgField">
-        <label data-i18n="bgColor">Цвет фона</label>
-        <div class="color-row" id="bgRow">
-          <input type="color" id="bg" value="#171717" />
-          <input type="text" id="bgText" value="#171717" />
-        </div>
-      </div>
-
-      <div class="field">
-        <label data-i18n="style">Стиль</label>
-        <select id="style">
-          <option value="text" data-i18n="styleText">Текст</option>
-          <option value="boxes" data-i18n="styleBoxes">Текст в блоке</option>
-          <option value="flip" data-i18n="styleFlip">Переворачивающий</option>
-        </select>
-      </div>
-
-      <div class="row pair-labels">
-        <div class="field">
-          <label data-i18n="fgColor">Цвет цифр</label>
-          <div class="color-row">
-            <input type="color" id="fg" value="#ffffff" />
-            <input type="text" id="fgText" value="#ffffff" />
+          <label data-i18n="timerMode">Режим таймера</label>
+          <div class="seg" id="modeSeg">
+            <button class="active" data-mode="duration" data-i18n="modeDuration">Длительность</button>
+            <button data-mode="date" data-i18n="modeDate">До даты</button>
           </div>
         </div>
-        <div class="field hide-on-no-labels">
-          <label data-i18n="labelColor">Цвет подписей</label>
-          <div class="color-row">
-            <input type="color" id="lbl" value="#8a8a8a" />
-            <input type="text" id="lblText" value="#8a8a8a" />
+
+        <div class="field show-date">
+          <label data-i18n="targetDate">Дата и время окончания</label>
+          <div class="row">
+            <input type="date" id="targetDate" />
+            <input type="time" id="targetTime" />
           </div>
         </div>
-      </div>
 
-      <div class="field">
-        <label class="switch">
-          <input type="checkbox" id="showLabels" checked />
-          <span class="track"></span>
-          <span data-i18n="showLabels">Показывать подписи</span>
-        </label>
-      </div>
-    </div>
+        <div class="field show-duration">
+          <label data-i18n="duration">Длительность</label>
+          <div class="row">
+            <select id="durUnit">
+              <option value="d" data-i18n="unitDays">Дни</option>
+              <option value="h" data-i18n="unitHours">Часы</option>
+              <option value="m" data-i18n="unitMinutes">Минуты</option>
+              <option value="s" data-i18n="unitSeconds">Секунды</option>
+            </select>
+            <input type="number" id="durValue" min="1" max="365" value="2" />
+          </div>
+        </div>
 
-    <details class="fold">
-      <summary><span data-i18n="fontAndLabels">Шрифт и подписи</span></summary>
-      <div class="field">
-        <label data-i18n="font">Шрифт</label>
-        <select id="font">
-          <option value="Inter">Inter</option>
-          <option value="Manrope">Manrope</option>
-          <option value="Roboto">Roboto</option>
-          <option value="Roboto Mono" selected>Roboto Mono</option>
-          <option value="JetBrains Mono">JetBrains Mono</option>
-          <option value="Montserrat">Montserrat</option>
-          <option value="Oswald">Oswald</option>
-          <option value="Bebas Neue">Bebas Neue</option>
-          <option value="Playfair Display">Playfair Display</option>
-          <option value="Cormorant Garamond">Cormorant Garamond</option>
-          <option value="Arial">Arial</option>
-          <option value="Georgia">Georgia</option>
-          <option value="Times New Roman">Times New Roman</option>
-          <option value="Courier New">Courier New</option>
-        </select>
-        <div class="font-stack">
-          <button type="button" class="btn-sec" id="loadSysFonts" title="Local Font Access API (Chrome/Edge 103+)">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            <span data-i18n="localFonts">Системные шрифты</span>
-          </button>
-          <button type="button" class="btn-sec" id="loadFontFile">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span data-i18n="fontFile">Загрузить файл</span>
-          </button>
-          <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff,.woff2" style="display:none" />
+        <div class="row">
+          <div class="field">
+            <label data-i18n="fps">Кадров в секунду</label>
+            <select id="fps">
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="10">10</option>
+              <option value="12">12</option>
+              <option value="15">15</option>
+              <option value="24">24</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="gifLength">Длительность GIF, сек</label>
+            <input type="number" id="gifDuration" min="2" max="60" value="10" />
+          </div>
         </div>
-      </div>
-      <div class="row pair-labels">
+
+        <div class="row">
+          <div class="field">
+            <label data-i18n="segments">Сегменты</label>
+            <select id="units">
+              <option value="dhms" data-i18n="segDHMS">Д : Ч : М : С</option>
+              <option value="hms" data-i18n="segHMS">Ч : М : С</option>
+              <option value="ms" data-i18n="segMS">М : С</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="separator">Разделитель</label>
+            <select id="separator">
+              <option value="colon" data-i18n="sepColon">«:» двоеточие</option>
+              <option value="space" data-i18n="sepSpace">пробел</option>
+              <option value="none" data-i18n="sepNone">нет</option>
+            </select>
+          </div>
+        </div>
+
         <div class="field">
-          <label data-i18n="digitSize">Размер цифр</label>
-          <input type="number" id="digitSize" min="20" max="180" value="72" />
+          <label data-i18n="gap">Отступ между значениями, px</label>
+          <div class="slider-row">
+            <input type="range" id="gapRange" min="0" max="120" value="12" />
+            <input type="number" id="gap" min="0" max="120" value="12" />
+          </div>
         </div>
-        <div class="field hide-on-no-labels">
-          <label data-i18n="labelSize">Размер подписей</label>
-          <input type="number" id="labelSize" min="8" max="40" value="13" />
-        </div>
-      </div>
-      <div class="field">
-        <label data-i18n="fontWeight">Начертание</label>
-        <select id="bold">
-          <option value="400" data-i18n="weightR">Regular</option>
-          <option value="500" data-i18n="weightM">Medium</option>
-          <option value="700" selected data-i18n="weightB">Bold</option>
-        </select>
-      </div>
-      <div class="row-4 hide-on-no-labels">
+
         <div class="field">
-          <label data-i18n="labelD">Дни</label>
-          <input type="text" id="labelD" value="Days" />
+          <label class="switch" style="margin-bottom:0">
+            <input type="checkbox" id="loopGif" checked />
+            <span class="track"></span>
+            <span data-i18n="loopGif">Зациклить GIF</span>
+          </label>
         </div>
-        <div class="field">
-          <label data-i18n="labelH">Часы</label>
-          <input type="text" id="labelH" value="Hours" />
-        </div>
-        <div class="field">
-          <label data-i18n="labelM">Мин.</label>
-          <input type="text" id="labelM" value="Mins" />
-        </div>
-        <div class="field">
-          <label data-i18n="labelS">Сек.</label>
-          <input type="text" id="labelS" value="Secs" />
-        </div>
+
       </div>
     </details>
 
-    <details class="fold blocks-fold">
-      <summary><span data-i18n="blocks">Блоки</span></summary>
-      <input type="checkbox" id="useBoxes" hidden />
-      <div class="field">
-        <label data-i18n="boxColor">Цвет блока</label>
-        <div class="color-row">
-          <input type="color" id="boxBg" value="#262626" />
-          <input type="text" id="boxBgText" value="#262626" />
+    <!-- 2. Стили -->
+    <details class="panel-fold" open>
+      <summary><span data-i18n="styles">Стили</span></summary>
+      <div class="panel-body">
+
+        <div class="field">
+          <label data-i18n="style">Стиль</label>
+          <select id="style">
+            <option value="text" data-i18n="styleText">Текст</option>
+            <option value="boxes" data-i18n="styleBoxes">Текст в блоке</option>
+            <option value="flip" data-i18n="styleFlip">Переворачивающий</option>
+          </select>
         </div>
+
+        <div class="field">
+          <label class="switch" style="margin-bottom:0">
+            <input type="checkbox" id="transparentBg" checked />
+            <span class="track"></span>
+            <span data-i18n="transparentBg">Прозрачный фон GIF</span>
+          </label>
+        </div>
+
+        <div class="field hide-on-transparent" id="bgField">
+          <label data-i18n="bgColor">Цвет фона</label>
+          <div class="color-row" id="bgRow">
+            <input type="color" id="bg" value="#171717" />
+            <input type="text" id="bgText" value="#171717" />
+          </div>
+        </div>
+
+        <div class="row pair-labels">
+          <div class="field">
+            <label data-i18n="fgColor">Цвет цифр</label>
+            <div class="color-row">
+              <input type="color" id="fg" value="#ffffff" />
+              <input type="text" id="fgText" value="#ffffff" />
+            </div>
+          </div>
+          <div class="field hide-on-no-labels">
+            <label data-i18n="labelColor">Цвет подписей</label>
+            <div class="color-row">
+              <input type="color" id="lbl" value="#8a8a8a" />
+              <input type="text" id="lblText" value="#8a8a8a" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="switch">
+            <input type="checkbox" id="showLabels" checked />
+            <span class="track"></span>
+            <span data-i18n="showLabels">Показывать подписи</span>
+          </label>
+        </div>
+
+        <details class="fold blocks-fold">
+          <summary><span data-i18n="blocks">Блоки</span></summary>
+          <input type="checkbox" id="useBoxes" hidden />
+          <div class="field" style="margin-top:12px">
+            <label data-i18n="boxColor">Цвет блока</label>
+            <div class="color-row">
+              <input type="color" id="boxBg" value="#262626" />
+              <input type="text" id="boxBgText" value="#262626" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <div class="field">
+              <label data-i18n="boxRadius">Скругление</label>
+              <input type="number" id="boxRadius" min="0" max="40" value="10" />
+            </div>
+            <div class="field">
+              <label data-i18n="paddingX">Отступ X</label>
+              <input type="number" id="padX" min="0" max="80" value="16" />
+            </div>
+          </div>
+        </details>
+
       </div>
-      <div class="row">
+    </details>
+
+    <!-- 3. Шрифты и подписи -->
+    <details class="panel-fold" open>
+      <summary><span data-i18n="fontAndLabels">Шрифты и подписи</span></summary>
+      <div class="panel-body">
+
         <div class="field">
-          <label data-i18n="boxRadius">Скругление</label>
-          <input type="number" id="boxRadius" min="0" max="40" value="10" />
+          <label data-i18n="font">Шрифт</label>
+          <select id="font">
+            <option value="Inter">Inter</option>
+            <option value="Manrope">Manrope</option>
+            <option value="Roboto">Roboto</option>
+            <option value="Roboto Mono" selected>Roboto Mono</option>
+            <option value="JetBrains Mono">JetBrains Mono</option>
+            <option value="Montserrat">Montserrat</option>
+            <option value="Oswald">Oswald</option>
+            <option value="Bebas Neue">Bebas Neue</option>
+            <option value="Playfair Display">Playfair Display</option>
+            <option value="Cormorant Garamond">Cormorant Garamond</option>
+            <option value="Arial">Arial</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Times New Roman">Times New Roman</option>
+            <option value="Courier New">Courier New</option>
+          </select>
+          <div class="font-stack">
+            <button type="button" class="btn-sec" id="loadSysFonts">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              <span data-i18n="localFonts">Системные шрифты</span>
+            </button>
+            <button type="button" class="btn-sec" id="loadFontFile">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span data-i18n="fontFile">Загрузить файл</span>
+            </button>
+            <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff,.woff2" style="display:none" />
+          </div>
         </div>
+
+        <div class="row pair-labels">
+          <div class="field">
+            <label data-i18n="digitSize">Размер цифр</label>
+            <input type="number" id="digitSize" min="20" max="180" value="72" />
+          </div>
+          <div class="field hide-on-no-labels">
+            <label data-i18n="labelSize">Размер подписей</label>
+            <input type="number" id="labelSize" min="8" max="40" value="13" />
+          </div>
+        </div>
+
         <div class="field">
-          <label data-i18n="paddingX">Отступ X</label>
-          <input type="number" id="padX" min="0" max="80" value="16" />
+          <label data-i18n="fontWeight">Начертание</label>
+          <select id="bold">
+            <option value="400" data-i18n="weightR">Regular</option>
+            <option value="500" data-i18n="weightM">Medium</option>
+            <option value="700" selected data-i18n="weightB">Bold</option>
+          </select>
         </div>
+
+        <div class="row-4 hide-on-no-labels">
+          <div class="field">
+            <label data-i18n="labelD">Дни</label>
+            <input type="text" id="labelD" value="Days" />
+          </div>
+          <div class="field">
+            <label data-i18n="labelH">Часы</label>
+            <input type="text" id="labelH" value="Hours" />
+          </div>
+          <div class="field">
+            <label data-i18n="labelM">Мин.</label>
+            <input type="text" id="labelM" value="Mins" />
+          </div>
+          <div class="field">
+            <label data-i18n="labelS">Сек.</label>
+            <input type="text" id="labelS" value="Secs" />
+          </div>
+        </div>
+
       </div>
     </details>
 
   </aside>
 
   <!-- ============ PREVIEW & EXPORT ============ -->
-  <main style="display:flex;flex-direction:column;gap:22px">
+  <main style="display:flex;flex-direction:column;gap:16px">
 
+    <!-- Preview card -->
     <div class="card preview-card">
       <div class="preview-head">
-        <div class="preview-title">
-          <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
-          <span data-i18n="preview">Превью</span>
-        </div>
-        <span class="size-pill" id="sizePill">600 × 160</span>
+        <span class="preview-head-title" data-i18n="preview">Превью</span>
+        <span class="size-pill" id="sizePill">— × —</span>
       </div>
       <div class="stage">
         <canvas id="preview" width="600" height="160"></canvas>
       </div>
-
       <div class="actions">
         <button class="btn primary" id="generate">
           <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
@@ -679,31 +708,22 @@
         <span id="statusText" data-i18n="ready">Готово к генерации</span>
         <div class="progress"><div id="progress"></div></div>
       </div>
-
-      <div class="result" id="result">
-        <div class="gif-box"><img id="gifPreview" alt="" /></div>
-        <div class="info">
-          <div class="meta">
-            <b><span data-i18n="gifReady">GIF готов</span></b>
-            <span id="gifMeta"></span>
-          </div>
-          <button class="btn white" id="downloadGif">
-            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
-            <span data-i18n="download">Скачать GIF</span>
-          </button>
-        </div>
-      </div>
     </div>
 
-    <div class="card">
-      <h2>
-        <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>
-        <span data-i18n="howWorks">Как это работает</span>
-      </h2>
-      <div class="help" data-i18n="howText">
-        Таймер рисуется на canvas, каждый кадр сохраняется и собирается в анимированный GIF в браузере.
-        Для прозрачного фона включите переключатель «Прозрачный фон GIF» — это полезно для тёмных и цветных email-шаблонов.
-        Чтобы вставить таймер в письмо, загрузите файл на ваш хостинг (S3, Cloudinary, CDN) и используйте <code>&lt;img src=&quot;…&quot;&gt;</code>.
+    <!-- GIF result card (hidden until generation) -->
+    <div class="card result" id="result">
+      <div class="preview-head">
+        <span class="preview-head-title" data-i18n="gifReady">GIF готов</span>
+      </div>
+      <div class="gif-stage">
+        <img id="gifPreview" alt="" />
+      </div>
+      <div class="result-footer">
+        <span class="meta-text" id="gifMeta"></span>
+        <button class="btn" id="downloadGif">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+          <span data-i18n="download">Скачать GIF</span>
+        </button>
       </div>
     </div>
 
@@ -767,13 +787,14 @@ function initApp() {
       gifLength: "Длительность GIF, сек",
       fps: "Кадров в секунду",
       transparentBg: "Прозрачный фон GIF",
+      styles: "Стили",
       style: "Стиль",
       styleText: "Текст",
       styleBoxes: "Текст в блоке",
       styleFlip: "Переворачивающий",
       bgColor: "Цвет фона", fgColor: "Цвет цифр", labelColor: "Цвет подписей",
       showLabels: "Показывать подписи (дни/часы/мин/сек)",
-      fontAndLabels: "Шрифт и подписи",
+      fontAndLabels: "Шрифты и подписи",
       font: "Шрифт", digitSize: "Размер цифр", labelSize: "Размер подписей",
       localFonts: "Системные шрифты", fontFile: "Загрузить файл",
       fontWeight: "Начертание",
@@ -816,13 +837,14 @@ function initApp() {
       gifLength: "GIF length, sec",
       fps: "Frames per second",
       transparentBg: "Transparent GIF background",
+      styles: "Styles",
       style: "Style",
       styleText: "Text",
       styleBoxes: "Text in block",
       styleFlip: "Flip card",
       bgColor: "Background color", fgColor: "Digit color", labelColor: "Label color",
       showLabels: "Show labels (days/hours/min/sec)",
-      fontAndLabels: "Font & labels",
+      fontAndLabels: "Fonts & labels",
       font: "Font", digitSize: "Digit size", labelSize: "Label size",
       localFonts: "System fonts", fontFile: "Upload file",
       fontWeight: "Weight",
@@ -1726,7 +1748,7 @@ function initApp() {
 }
 </script>
 
-<div class="ver-badge">v1.4</div>
+<div class="ver-badge">v1.5</div>
 <style>
   .ver-badge{
     position:fixed;bottom:14px;left:18px;z-index:100;
