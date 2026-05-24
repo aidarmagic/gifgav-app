@@ -969,6 +969,7 @@ function initApp() {
       MODE = b.dataset.mode;
       document.body.dataset.mode = MODE;
       document.querySelectorAll('#modeSeg button').forEach(x => x.classList.toggle('active', x === b));
+      resetPreviewEpoch();
       render();
     });
   });
@@ -989,8 +990,9 @@ function initApp() {
       els.durValue.value = v;
     }
   }
-  els.durUnit.addEventListener('change', () => syncDurationLimits(true));
-  els.durValue.addEventListener('blur',  () => syncDurationLimits(false));
+  els.durUnit.addEventListener('change', () => { resetPreviewEpoch(); syncDurationLimits(true); });
+  els.durValue.addEventListener('input',  () => { resetPreviewEpoch(); render(); });
+  els.durValue.addEventListener('blur',   () => { resetPreviewEpoch(); syncDurationLimits(false); });
   syncDurationLimits(false);
 
   // ====================================================================
@@ -1512,12 +1514,16 @@ function initApp() {
     return Math.floor(currentStartSecondsFrac());
   }
 
-  // For preview: in duration mode simulate a live countdown so the preview ticks
+  // Epoch reset: called whenever duration/mode changes so preview starts from full value
+  let previewEpoch = Date.now();
+  function resetPreviewEpoch() { previewEpoch = Date.now(); }
+
+  // For preview: counts down from durSec starting at the last settings change
   function previewSecondsFrac() {
     if (MODE === 'date') return currentStartSecondsFrac();
     const durSec = durationSeconds();
     if (durSec <= 0) return 0;
-    const elapsed = (Date.now() / 1000) % durSec;
+    const elapsed = ((Date.now() - previewEpoch) / 1000) % durSec;
     return durSec - elapsed;
   }
 
@@ -1762,7 +1768,7 @@ function initApp() {
 }
 </script>
 
-<div class="ver-badge">v2.8</div>
+<div class="ver-badge">v2.9</div>
 <style>
   .ver-badge{
     position:fixed;bottom:14px;left:18px;z-index:100;
