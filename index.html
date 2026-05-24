@@ -608,7 +608,7 @@
 
     <!-- 3. Шрифты и подписи -->
     <div class="card">
-    <details class="panel-fold" open>
+    <details class="panel-fold" id="foldFonts">
       <summary><span data-i18n="fontAndLabels">Шрифты и подписи</span></summary>
       <div class="panel-body">
 
@@ -643,6 +643,15 @@
           </div>
         </div>
 
+        <div class="field">
+          <label data-i18n="fontWeight">Начертание</label>
+          <select id="bold">
+            <option value="400" data-i18n="weightR">Regular</option>
+            <option value="500" data-i18n="weightM">Medium</option>
+            <option value="700" selected data-i18n="weightB">Bold</option>
+          </select>
+        </div>
+
         <div class="row pair-labels">
           <div class="field">
             <label data-i18n="digitSize">Размер цифр</label>
@@ -652,15 +661,6 @@
             <label data-i18n="labelSize">Размер подписей</label>
             <input type="number" id="labelSize" min="8" max="40" value="13" />
           </div>
-        </div>
-
-        <div class="field">
-          <label data-i18n="fontWeight">Начертание</label>
-          <select id="bold">
-            <option value="400" data-i18n="weightR">Regular</option>
-            <option value="500" data-i18n="weightM">Medium</option>
-            <option value="700" selected data-i18n="weightB">Bold</option>
-          </select>
         </div>
 
         <div class="row-4 hide-on-no-labels">
@@ -1549,6 +1549,20 @@ function initApp() {
   }
 
   // ====================================================================
+  // Panel fold — remember open/closed state in localStorage
+  // ====================================================================
+  (function () {
+    const KEY = 'ctg.fold.fonts';
+    const el = document.getElementById('foldFonts');
+    if (!el) return;
+    // Restore: open if user had it open, default closed (no 'open' attr in HTML)
+    if (localStorage.getItem(KEY) === '1') el.open = true;
+    el.addEventListener('toggle', () => {
+      localStorage.setItem(KEY, el.open ? '1' : '0');
+    });
+  })();
+
+  // ====================================================================
   // Init
   // ====================================================================
   applyLang();     // sets lang button active state + renders
@@ -1751,7 +1765,7 @@ function initApp() {
 }
 </script>
 
-<div class="ver-badge">v2.2</div>
+<div class="ver-badge">v2.3</div>
 <style>
   .ver-badge{
     position:fixed;bottom:14px;left:18px;z-index:100;
