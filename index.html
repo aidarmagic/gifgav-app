@@ -194,7 +194,9 @@
   /* GIF result card */
   .result{display:none}
   .result.show{display:block}
+  /* Checkerboard wraps tightly around the image — inline-block shrinks to image size */
   .result .gif-stage{
+    display:inline-block;
     border-radius:var(--radius-sm);overflow:hidden;
     background-color:#0d0d0d;
     background-image:
@@ -204,8 +206,6 @@
       linear-gradient(-45deg,transparent 75%,#1a1a1a 75%);
     background-size:18px 18px;
     background-position:0 0,0 9px,9px -9px,-9px 0;
-    display:flex;align-items:center;justify-content:center;
-    min-height:100px;
   }
   html[data-theme=light] .result .gif-stage{
     background-color:#e8e4de;
@@ -216,7 +216,8 @@
       linear-gradient(-45deg,transparent 75%,#dad6d0 75%);
   }
   .result .gif-stage img{display:block;max-width:100%;height:auto;border-radius:4px}
-  .result-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap}
+  /* Footer: button + meta both left-aligned */
+  .result-footer{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-top:14px;flex-wrap:wrap}
   .meta-text{font-size:12.5px;color:var(--muted);line-height:1.6}
 
   /* Actions */
@@ -707,9 +708,6 @@
           <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
           <span data-i18n="generate">Сгенерировать GIF</span>
         </button>
-        <button class="btn" id="downloadPng">
-          <span data-i18n="downloadPng">PNG-кадр</span>
-        </button>
       </div>
       <div class="status">
         <span id="statusText" data-i18n="ready">Готово к генерации</span>
@@ -726,11 +724,11 @@
         <img id="gifPreview" alt="" />
       </div>
       <div class="result-footer">
-        <span class="meta-text" id="gifMeta"></span>
-        <button class="btn" id="downloadGif">
+        <button class="btn primary" id="downloadGif">
           <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
           <span data-i18n="download">Скачать GIF</span>
         </button>
+        <span class="meta-text" id="gifMeta"></span>
       </div>
     </div>
 
@@ -937,7 +935,7 @@ function initApp() {
     sizePill: $('sizePill'),
     statusText: $('statusText'), progress: $('progress'),
     overlay: $('overlay'), overlayText: $('overlayText'), overlayProg: $('overlayProg'),
-    generate: $('generate'), downloadPng: $('downloadPng'),
+    generate: $('generate'),
     result: $('result'), gifPreview: $('gifPreview'), gifMeta: $('gifMeta'), downloadGif: $('downloadGif'),
     bgRow: $('bgRow'),
     modeSeg: $('modeSeg')
@@ -1631,14 +1629,6 @@ function initApp() {
     e.target.value = '';
   });
 
-  // ====================================================================
-  // PNG download
-  // ====================================================================
-  els.downloadPng.addEventListener('click', () => {
-    const url = canvas.toDataURL('image/png');
-    const a = document.createElement('a');
-    a.href = url; a.download = 'countdown.png'; a.click();
-  });
 
   // ====================================================================
   // GIF generation
@@ -1773,7 +1763,7 @@ function initApp() {
 }
 </script>
 
-<div class="ver-badge">v1.7</div>
+<div class="ver-badge">v1.8</div>
 <style>
   .ver-badge{
     position:fixed;bottom:14px;left:18px;z-index:100;
