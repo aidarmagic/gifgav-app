@@ -312,7 +312,8 @@
     transition:color .15s, border-color .15s;
   }
   .btn-mini:hover{color:var(--text);border-color:var(--line-2)}
-  .font-stack{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .font-stack{display:flex;flex-direction:column;gap:8px}
+  .font-stack .btn-sec{width:100%;justify-content:center}
 
   /* Hide-on-mode */
   .show-date,.show-duration{display:none}
@@ -382,7 +383,6 @@
   }
   .btn-sec:hover{color:var(--text);border-color:var(--line-2)}
   .btn-sec svg{flex:none}
-  .font-stack{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 </style>
 </head>
 <body data-mode="date" data-transparent="on" data-labels="on">
@@ -556,29 +556,47 @@
           </div>
         </div>
 
-        <div class="row pair-labels">
-          <div class="field">
-            <label data-i18n="fgColor">Цвет цифр</label>
-            <div class="color-row">
-              <input type="color" id="fg" value="#ffffff" />
-              <input type="text" id="fgText" value="#ffffff" />
-            </div>
-          </div>
-          <div class="field hide-on-no-labels">
-            <label data-i18n="labelColor">Цвет подписей</label>
-            <div class="color-row">
-              <input type="color" id="lbl" value="#8a8a8a" />
-              <input type="text" id="lblText" value="#8a8a8a" />
-            </div>
+        <div class="field">
+          <label data-i18n="fgColor">Цвет цифр</label>
+          <div class="color-row">
+            <input type="color" id="fg" value="#ffffff" />
+            <input type="text" id="fgText" value="#ffffff" />
           </div>
         </div>
 
         <div class="field">
-          <label class="switch">
+          <label class="switch" style="margin-bottom:0">
             <input type="checkbox" id="showLabels" checked />
             <span class="track"></span>
             <span data-i18n="showLabels">Показывать подписи</span>
           </label>
+        </div>
+
+        <div class="row-4 hide-on-no-labels">
+          <div class="field">
+            <label data-i18n="labelD">Дни</label>
+            <input type="text" id="labelD" value="Days" />
+          </div>
+          <div class="field">
+            <label data-i18n="labelH">Часы</label>
+            <input type="text" id="labelH" value="Hours" />
+          </div>
+          <div class="field">
+            <label data-i18n="labelM">Мин.</label>
+            <input type="text" id="labelM" value="Mins" />
+          </div>
+          <div class="field">
+            <label data-i18n="labelS">Сек.</label>
+            <input type="text" id="labelS" value="Secs" />
+          </div>
+        </div>
+
+        <div class="field hide-on-no-labels">
+          <label data-i18n="labelColor">Цвет подписей</label>
+          <div class="color-row">
+            <input type="color" id="lbl" value="#8a8a8a" />
+            <input type="text" id="lblText" value="#8a8a8a" />
+          </div>
         </div>
 
         <div class="blocks-fold" style="display:flex;flex-direction:column;gap:20px">
@@ -606,52 +624,39 @@
     </details>
     </div>
 
-    <!-- 3. Шрифты и подписи -->
+    <!-- 3. Шрифты -->
     <div class="card">
     <details class="panel-fold" id="foldFonts">
-      <summary><span data-i18n="fontAndLabels">Шрифты и подписи</span></summary>
+      <summary><span data-i18n="fontsBlock">Шрифты</span></summary>
       <div class="panel-body">
 
-        <div class="row">
-          <div class="field">
-            <label data-i18n="font">Шрифт</label>
-            <select id="font">
-              <option value="Inter">Inter</option>
-              <option value="Manrope">Manrope</option>
-              <option value="Roboto">Roboto</option>
-              <option value="Roboto Mono" selected>Roboto Mono</option>
-              <option value="JetBrains Mono">JetBrains Mono</option>
-              <option value="Montserrat">Montserrat</option>
-              <option value="Oswald">Oswald</option>
-              <option value="Bebas Neue">Bebas Neue</option>
-              <option value="Playfair Display">Playfair Display</option>
-              <option value="Cormorant Garamond">Cormorant Garamond</option>
-              <option value="Arial">Arial</option>
-              <option value="Georgia">Georgia</option>
-              <option value="Times New Roman">Times New Roman</option>
-              <option value="Courier New">Courier New</option>
-            </select>
-          </div>
-          <div class="field">
-            <label data-i18n="fontWeight">Начертание</label>
-            <select id="bold">
-              <option value="400" data-i18n="weightR">Regular</option>
-              <option value="500" data-i18n="weightM">Medium</option>
-              <option value="700" selected data-i18n="weightB">Bold</option>
-            </select>
-          </div>
+        <div class="field">
+          <label data-i18n="font">Шрифт</label>
+          <select id="font">
+            <option value="Inter">Inter</option>
+            <option value="Manrope">Manrope</option>
+            <option value="Roboto">Roboto</option>
+            <option value="Roboto Mono" selected>Roboto Mono</option>
+            <option value="JetBrains Mono">JetBrains Mono</option>
+            <option value="Montserrat">Montserrat</option>
+            <option value="Oswald">Oswald</option>
+            <option value="Bebas Neue">Bebas Neue</option>
+            <option value="Playfair Display">Playfair Display</option>
+            <option value="Cormorant Garamond">Cormorant Garamond</option>
+            <option value="Arial">Arial</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Times New Roman">Times New Roman</option>
+            <option value="Courier New">Courier New</option>
+          </select>
         </div>
 
-        <div class="font-stack">
-          <button type="button" class="btn-sec" id="loadSysFonts">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            <span data-i18n="localFonts">Системные шрифты</span>
-          </button>
-          <button type="button" class="btn-sec" id="loadFontFile">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span data-i18n="fontFile">Загрузить файл</span>
-          </button>
-          <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff,.woff2" style="display:none" />
+        <div class="field">
+          <label data-i18n="fontWeight">Начертание</label>
+          <select id="bold">
+            <option value="400" data-i18n="weightR">Regular</option>
+            <option value="500" data-i18n="weightM">Medium</option>
+            <option value="700" selected data-i18n="weightB">Bold</option>
+          </select>
         </div>
 
         <div class="row pair-labels">
@@ -665,23 +670,16 @@
           </div>
         </div>
 
-        <div class="row-4 hide-on-no-labels">
-          <div class="field">
-            <label data-i18n="labelD">Дни</label>
-            <input type="text" id="labelD" value="Days" />
-          </div>
-          <div class="field">
-            <label data-i18n="labelH">Часы</label>
-            <input type="text" id="labelH" value="Hours" />
-          </div>
-          <div class="field">
-            <label data-i18n="labelM">Мин.</label>
-            <input type="text" id="labelM" value="Mins" />
-          </div>
-          <div class="field">
-            <label data-i18n="labelS">Сек.</label>
-            <input type="text" id="labelS" value="Secs" />
-          </div>
+        <div class="font-stack">
+          <button type="button" class="btn-sec" id="loadSysFonts">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span data-i18n="localFonts">Системные шрифты</span>
+          </button>
+          <button type="button" class="btn-sec" id="loadFontFile">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span data-i18n="fontFile">Загрузить файл</span>
+          </button>
+          <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff,.woff2" style="display:none" />
         </div>
 
       </div>
@@ -793,7 +791,7 @@ function initApp() {
       styleFlip: "Переворачивающий",
       bgColor: "Цвет фона", fgColor: "Цвет цифр", labelColor: "Цвет подписей",
       showLabels: "Показывать подписи (дни/часы/мин/сек)",
-      fontAndLabels: "Шрифты и подписи",
+      fontAndLabels: "Шрифты и подписи", fontsBlock: "Шрифты",
       font: "Шрифт", digitSize: "Размер цифр", labelSize: "Размер подписей",
       localFonts: "Системные шрифты", fontFile: "Загрузить файл",
       fontWeight: "Начертание",
@@ -843,7 +841,7 @@ function initApp() {
       styleFlip: "Flip card",
       bgColor: "Background color", fgColor: "Digit color", labelColor: "Label color",
       showLabels: "Show labels (days/hours/min/sec)",
-      fontAndLabels: "Fonts & labels",
+      fontAndLabels: "Fonts & labels", fontsBlock: "Fonts",
       font: "Font", digitSize: "Digit size", labelSize: "Label size",
       localFonts: "System fonts", fontFile: "Upload file",
       fontWeight: "Weight",
@@ -1764,7 +1762,7 @@ function initApp() {
 }
 </script>
 
-<div class="ver-badge">v2.5</div>
+<div class="ver-badge">v2.6</div>
 <style>
   .ver-badge{
     position:fixed;bottom:14px;left:18px;z-index:100;
