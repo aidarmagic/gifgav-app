@@ -54,7 +54,7 @@
   /* ---- Header ---- */
   header{
     display:flex;align-items:center;justify-content:space-between;
-    padding:18px 28px;
+    padding:12px 28px;
     position:sticky;top:0;z-index:5;
     background:rgba(10,10,10,.7);backdrop-filter:blur(12px);
     border-bottom:1px solid var(--line);
@@ -695,7 +695,6 @@
     <div class="card preview-card">
       <div class="preview-head">
         <span class="preview-head-title" data-i18n="preview">Превью</span>
-        <span class="size-pill" id="sizePill">— × —</span>
       </div>
       <div class="stage">
         <canvas id="preview" width="600" height="160"></canvas>
@@ -705,10 +704,7 @@
           <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
           <span data-i18n="generate">Сгенерировать GIF</span>
         </button>
-      </div>
-      <div class="status">
-        <span id="statusText" data-i18n="ready">Готово к генерации</span>
-        <div class="progress"><div id="progress"></div></div>
+        <span class="size-pill" id="sizePill">— × —</span>
       </div>
     </div>
 
@@ -930,7 +926,6 @@ function initApp() {
     boxBg: $('boxBg'), boxBgText: $('boxBgText'),
     padX: $('padX'), gap: $('gap'),
     sizePill: $('sizePill'),
-    statusText: $('statusText'), progress: $('progress'),
     overlay: $('overlay'), overlayText: $('overlayText'), overlayProg: $('overlayProg'),
     generate: $('generate'),
     result: $('result'), gifPreview: $('gifPreview'), gifMeta: $('gifMeta'), downloadGif: $('downloadGif'),
@@ -1584,7 +1579,6 @@ function initApp() {
         og.appendChild(opt);
       });
       els.font.appendChild(og);
-      els.statusText.textContent = (LANG==='ru' ? 'Загружено системных шрифтов: ' : 'Loaded system fonts: ') + families.length;
     } catch (e) {
       alert((LANG==='ru' ? 'Не удалось получить доступ: ' : 'Access failed: ') + (e.message || e.name));
     }
@@ -1611,7 +1605,6 @@ function initApp() {
         og.appendChild(opt);
       }
       els.font.value = fontName;
-      els.statusText.textContent = (LANG==='ru' ? 'Шрифт загружен: ' : 'Font loaded: ') + fontName;
       render();
     } catch (e) {
       alert((LANG==='ru' ? 'Не удалось загрузить шрифт: ' : 'Failed to load font: ') + (e.message || e.name));
@@ -1745,8 +1738,6 @@ function initApp() {
   function setProgress(text, p) {
     els.overlayText.textContent = text;
     els.overlayProg.style.width = (clamp(p,0,1)*100).toFixed(1) + '%';
-    els.statusText.textContent = text;
-    els.progress.style.width = (clamp(p,0,1)*100).toFixed(1) + '%';
   }
 
   // ====================================================================
@@ -1760,7 +1751,7 @@ function initApp() {
 }
 </script>
 
-<div class="ver-badge">v2.1</div>
+<div class="ver-badge">v2.2</div>
 <style>
   .ver-badge{
     position:fixed;bottom:14px;left:18px;z-index:100;
