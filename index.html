@@ -704,7 +704,6 @@
           <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
           <span data-i18n="generate">Сгенерировать GIF</span>
         </button>
-        <span class="size-pill" id="sizePill">— × —</span>
       </div>
     </div>
 
@@ -925,7 +924,6 @@ function initApp() {
     useBoxes: $('useBoxes'), boxRadius: $('boxRadius'),
     boxBg: $('boxBg'), boxBgText: $('boxBgText'),
     padX: $('padX'), gap: $('gap'),
-    sizePill: $('sizePill'),
     overlay: $('overlay'), overlayText: $('overlayText'), overlayProg: $('overlayProg'),
     generate: $('generate'),
     result: $('result'), gifPreview: $('gifPreview'), gifMeta: $('gifMeta'), downloadGif: $('downloadGif'),
@@ -1527,7 +1525,6 @@ function initApp() {
     const W = computeAutoWidth();
     const H = computeHeight();
     canvas.width = W; canvas.height = H;
-    els.sizePill.textContent = `${W} × ${H}`;
     drawFrame(canvas, previewSecondsFrac());
   }
 
@@ -1765,7 +1762,7 @@ function initApp() {
 }
 </script>
 
-<div class="ver-badge">v2.3</div>
+<div class="ver-badge">v2.4</div>
 <style>
   .ver-badge{
     position:fixed;bottom:14px;left:18px;z-index:100;
