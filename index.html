@@ -84,7 +84,7 @@
   /* ---- Card ---- */
   .card{
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-    padding:24px;box-shadow:var(--shadow);
+    padding:16px;box-shadow:var(--shadow);
   }
   .section{margin-bottom:0}
 
@@ -231,11 +231,16 @@
   /* Left sidebar — 3 separate cards stacked */
   #controls{display:flex;flex-direction:column;gap:14px}
 
-  /* Panel fold — one per card, no border needed */
+  /* Panel fold — one per card */
   .panel-fold > summary{
     list-style:none;cursor:pointer;user-select:none;
-    padding:4px 0;font-size:13.5px;font-weight:600;color:var(--text);
+    padding:0;font-size:13.5px;font-weight:600;color:var(--text);
     display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+  /* Divider under title — only when section is open */
+  .panel-fold[open] > summary{
+    padding-bottom:14px;
+    border-bottom:1px solid var(--line);
   }
   .panel-fold > summary::-webkit-details-marker{display:none}
   .panel-fold > summary::after{
@@ -244,7 +249,9 @@
     transform:rotate(45deg);transition:transform .2s;
   }
   .panel-fold[open] > summary::after{transform:rotate(-135deg)}
-  .panel-body{padding-bottom:16px;display:flex;flex-direction:column;gap:12px}
+  /* 20px gap between fields; margin-bottom on .field must be 0 to avoid double-spacing */
+  .panel-body{padding-top:20px;padding-bottom:0;display:flex;flex-direction:column;gap:20px}
+  .panel-body .field{margin-bottom:0}
 
   /* Sub-fold inside panel (Блоки) */
   details.fold{
@@ -1763,7 +1770,7 @@ function initApp() {
 }
 </script>
 
-<div class="ver-badge">v1.8</div>
+<div class="ver-badge">v1.9</div>
 <style>
   .ver-badge{
     position:fixed;bottom:14px;left:18px;z-index:100;
