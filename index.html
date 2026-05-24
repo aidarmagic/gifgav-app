@@ -612,44 +612,46 @@
       <summary><span data-i18n="fontAndLabels">Шрифты и подписи</span></summary>
       <div class="panel-body">
 
-        <div class="field">
-          <label data-i18n="font">Шрифт</label>
-          <select id="font">
-            <option value="Inter">Inter</option>
-            <option value="Manrope">Manrope</option>
-            <option value="Roboto">Roboto</option>
-            <option value="Roboto Mono" selected>Roboto Mono</option>
-            <option value="JetBrains Mono">JetBrains Mono</option>
-            <option value="Montserrat">Montserrat</option>
-            <option value="Oswald">Oswald</option>
-            <option value="Bebas Neue">Bebas Neue</option>
-            <option value="Playfair Display">Playfair Display</option>
-            <option value="Cormorant Garamond">Cormorant Garamond</option>
-            <option value="Arial">Arial</option>
-            <option value="Georgia">Georgia</option>
-            <option value="Times New Roman">Times New Roman</option>
-            <option value="Courier New">Courier New</option>
-          </select>
-          <div class="font-stack">
-            <button type="button" class="btn-sec" id="loadSysFonts">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-              <span data-i18n="localFonts">Системные шрифты</span>
-            </button>
-            <button type="button" class="btn-sec" id="loadFontFile">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <span data-i18n="fontFile">Загрузить файл</span>
-            </button>
-            <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff,.woff2" style="display:none" />
+        <div class="row">
+          <div class="field">
+            <label data-i18n="font">Шрифт</label>
+            <select id="font">
+              <option value="Inter">Inter</option>
+              <option value="Manrope">Manrope</option>
+              <option value="Roboto">Roboto</option>
+              <option value="Roboto Mono" selected>Roboto Mono</option>
+              <option value="JetBrains Mono">JetBrains Mono</option>
+              <option value="Montserrat">Montserrat</option>
+              <option value="Oswald">Oswald</option>
+              <option value="Bebas Neue">Bebas Neue</option>
+              <option value="Playfair Display">Playfair Display</option>
+              <option value="Cormorant Garamond">Cormorant Garamond</option>
+              <option value="Arial">Arial</option>
+              <option value="Georgia">Georgia</option>
+              <option value="Times New Roman">Times New Roman</option>
+              <option value="Courier New">Courier New</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="fontWeight">Начертание</label>
+            <select id="bold">
+              <option value="400" data-i18n="weightR">Regular</option>
+              <option value="500" data-i18n="weightM">Medium</option>
+              <option value="700" selected data-i18n="weightB">Bold</option>
+            </select>
           </div>
         </div>
 
-        <div class="field">
-          <label data-i18n="fontWeight">Начертание</label>
-          <select id="bold">
-            <option value="400" data-i18n="weightR">Regular</option>
-            <option value="500" data-i18n="weightM">Medium</option>
-            <option value="700" selected data-i18n="weightB">Bold</option>
-          </select>
+        <div class="font-stack">
+          <button type="button" class="btn-sec" id="loadSysFonts">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span data-i18n="localFonts">Системные шрифты</span>
+          </button>
+          <button type="button" class="btn-sec" id="loadFontFile">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span data-i18n="fontFile">Загрузить файл</span>
+          </button>
+          <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff,.woff2" style="display:none" />
         </div>
 
         <div class="row pair-labels">
@@ -1762,7 +1764,7 @@ function initApp() {
 }
 </script>
 
-<div class="ver-badge">v2.4</div>
+<div class="ver-badge">v2.5</div>
 <style>
   .ver-badge{
     position:fixed;bottom:14px;left:18px;z-index:100;
