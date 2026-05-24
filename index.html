@@ -1324,7 +1324,9 @@ function initApp() {
 
   // bgOverride: undefined → use settings; '' → transparent (no fill); '#xxx' → use this fill
   // totalSec is FRACTIONAL seconds remaining (so flip mode can interpolate within a second).
-  function drawFrame(targetCanvas, totalSec, bgOverride) {
+  // ss = supersampling scale (1 = normal, 2 = 2× for crisp GIF output).
+  // When ss > 1, targetCanvas must be W*ss × H*ss; caller scales down after.
+  function drawFrame(targetCanvas, totalSec, bgOverride, ss = 1) {
     const c = targetCanvas;
     const g = c.getContext('2d');
     const W = c.width, H = c.height;
@@ -1346,15 +1348,15 @@ function initApp() {
     const keys = unitsList(mode);
     const showLabels = els.showLabels.checked;
     const fontName = els.font.value;
-    const digitSize = +els.digitSize.value;
-    const labelSize = +els.labelSize.value;
+    const digitSize = +els.digitSize.value * ss;
+    const labelSize = +els.labelSize.value * ss;
     const weight = els.bold.value;
     const styleVal = els.style.value;
     const useBoxes = (styleVal !== 'text');
     const isFlip = (styleVal === 'flip');
-    const boxRadius = +els.boxRadius.value;
-    const padX = +els.padX.value;
-    const gap = +els.gap.value;
+    const boxRadius = +els.boxRadius.value * ss;
+    const padX = +els.padX.value * ss;
+    const gap = +els.gap.value * ss;
     const sep = sepText();
 
     // Decompose time
@@ -1414,10 +1416,12 @@ function initApp() {
       else     totalW += gap * (keys.length - 1);
     }
 
+    const padY  = PAD_Y  * ss;
+    const gapDL = GAP_DL * ss;
     const digitBlock = useBoxes ? (digitSize + padX) : digitSize;
-    const yDigit = PAD_Y + digitBlock / 2;
-    const yLabel = PAD_Y + digitBlock + GAP_DL + labelSize / 2;
-    const boxTop = PAD_Y;
+    const yDigit = padY + digitBlock / 2;
+    const yLabel = padY + digitBlock + gapDL + labelSize / 2;
+    const boxTop = padY;
     const boxH = digitBlock;
 
     const fontSpec = `${weight} ${digitSize}px "${fontName}", monospace`;
@@ -1675,9 +1679,11 @@ function initApp() {
     const sentinelHex = '#00ff00';
     const sentinelInt = 0x00ff00;
 
+    const SS = 2; // supersampling factor — render at 2× then scale down for crisp edges
+
     const gif = new GIF({
       workers: 2,
-      quality: 8,
+      quality: 1,   // 1 = best quantization quality (was 8)
       width: W, height: H,
       workerScript: workerURL,
       transparent: transparent ? sentinelInt : null,
@@ -1685,8 +1691,16 @@ function initApp() {
       repeat: els.loopGif.checked ? 0 : -1
     });
 
+    // High-res canvas for drawing (SS× size)
     const fcanvas = document.createElement('canvas');
-    fcanvas.width = W; fcanvas.height = H;
+    fcanvas.width = W * SS; fcanvas.height = H * SS;
+
+    // Final-size canvas we hand to gif.addFrame
+    const downCanvas = document.createElement('canvas');
+    downCanvas.width = W; downCanvas.height = H;
+    const dctx = downCanvas.getContext('2d');
+    dctx.imageSmoothingEnabled = true;
+    dctx.imageSmoothingQuality = 'high';
 
     // Flip mode: frame i represents i/fps seconds of countdown (real-time).
     // Other modes: frame i represents i full seconds (existing behavior).
@@ -1696,9 +1710,13 @@ function initApp() {
 
     for (let i = 0; i < totalFrames; i++) {
       const sec = Math.max(0, startSec - i * secPerFrame);
-      drawFrame(fcanvas, sec, transparent ? '' : els.bg.value);
-      if (transparent) thresholdAlphaToSentinel(fcanvas, sentinelInt);
-      gif.addFrame(fcanvas, { copy: true, delay: frameDelayMs });
+      // Draw at SS× resolution
+      drawFrame(fcanvas, sec, transparent ? '' : els.bg.value, SS);
+      // Scale down to output resolution
+      dctx.clearRect(0, 0, W, H);
+      dctx.drawImage(fcanvas, 0, 0, W, H);
+      if (transparent) thresholdAlphaToSentinel(downCanvas, sentinelInt);
+      gif.addFrame(downCanvas, { copy: true, delay: frameDelayMs });
       if (i % 4 === 0) {
         const tpl = DICT[LANG].preparing.replace('%1', i+1).replace('%2', totalFrames);
         setProgress(tpl, (i/totalFrames)*0.5);
@@ -1748,7 +1766,7 @@ function initApp() {
 }
 </script>
 
-<div class="ver-badge">v1.5</div>
+<div class="ver-badge">v1.6</div>
 <style>
   .ver-badge{
     position:fixed;bottom:14px;left:18px;z-index:100;
