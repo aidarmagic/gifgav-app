@@ -1,1783 +1,1000 @@
-<!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Countdown Timer · GIF Generator</title>
+<!DOCTYPE html><html lang="ru"><head>
+
+
+<meta charset="UTF-8">
+<title>GIFGAV — Генератор GIF-таймера</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Roboto+Mono:wght@500;700&family=Roboto:wght@500;700&family=Montserrat:wght@500;700&family=Oswald:wght@500;700&family=Bebas+Neue&family=Playfair+Display:wght@500;700&family=Cormorant+Garamond:wght@500;700&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;family=Inter+Tight:wght@400;500;700&amp;family=Roboto:wght@400;500&amp;family=Roboto+Flex:wght@400;500&amp;display=swap" rel="stylesheet">
 <style>
-  *,*::before,*::after{box-sizing:border-box}
-  /* Auth gate: hide app until session check completes */
-  body{visibility:hidden}
-  body.authed{visibility:visible}
+  @font-face {
+    font-family: "SF Pro Display";
+    src: url("assets/fonts/SF-Pro-Display-Regular.otf") format("opentype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "SF Pro Display";
+    src: url("assets/fonts/SF-Pro-Display-Semibold.otf") format("opentype");
+    font-weight: 500 600;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "SF Pro Display";
+    src: url("assets/fonts/SF-Pro-Display-Bold.otf") format("opentype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; }
+  body {
+    font-family: "Inter Tight", "Inter Display", "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: #1e1e1e;
+    overflow-x: hidden;
+    min-width: 1440px;
+  }
+  .sf, .sf-bold { font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter Tight", sans-serif; }
 
-  /* Logout icon button (header) */
-  .logout-btn{
-    appearance:none;background:var(--card);border:1px solid var(--line);
-    color:var(--muted);width:34px;height:34px;border-radius:50%;
-    cursor:pointer;display:grid;place-items:center;
-    transition:color .15s,border-color .15s,background .15s;
-  }
-  .logout-btn:hover{color:var(--text);border-color:var(--line-2);background:var(--card-2)}
-  .logout-btn svg{width:14px;height:14px}
-  :root{
-    --bg:#0a0a0a;
-    --bg-2:#111;
-    --card:#171717;
-    --card-2:#1f1f1f;
-    --line:rgba(255,255,255,0.10);
-    --line-2:rgba(255,255,255,0.16);
-    --text:#fff;
-    --muted:#8a8a8a;
-    --muted-2:#666;
-    --accent:#44B1FF;
-    --accent-dim:rgba(68,177,255,.18);
-    --ok:#22c55e;
-    --shadow: 0 10px 40px rgba(0,0,0,.5);
-    --radius: 20px;
-    --radius-sm: 12px;
-    --btn-sec-bg: rgba(255,255,255,0.07);
-    --btn-sec-text: #fff;
-  }
-  html,body{
-    margin:0;height:100%;
-    background:var(--bg);
-    color:var(--text);
-    font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
-    -webkit-font-smoothing:antialiased;
-  }
-  ::selection{background:var(--accent);color:#fff}
-
-  /* ---- Header ---- */
-  header{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:12px 28px;
-    position:sticky;top:0;z-index:5;
-    background:rgba(10,10,10,.7);backdrop-filter:blur(12px);
-    border-bottom:1px solid var(--line);
-  }
-  .brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:16px;letter-spacing:.2px;color:var(--text)}
-  .brand .logo{height:24px;width:auto;display:block;color:var(--text)}
-  .brand small{color:var(--muted);font-weight:500;font-size:12.5px;margin-left:2px}
-
-  /* Language toggle */
-  .lang{
-    display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px;
-  }
-  .lang button{
-    appearance:none;background:transparent;border:0;color:var(--muted);
-    padding:6px 14px;border-radius:99px;font:inherit;font-weight:600;font-size:12px;cursor:pointer;
-    letter-spacing:.08em;text-transform:uppercase;
-  }
-  .lang button.active{background:var(--text);color:var(--bg)}
-
-  /* ---- Layout ---- */
-  .layout{
-    display:grid;grid-template-columns: 400px 1fr; gap:22px;
-    padding:24px;max-width:1380px;margin:0 auto;
-  }
-  @media (max-width: 1024px){.layout{grid-template-columns:1fr}}
-
-  /* ---- Card ---- */
-  .card{
-    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-    padding:16px;
-  }
-  .section{margin-bottom:0}
-
-  /* ---- Form controls ---- */
-  .field{margin-bottom:12px}
-  .field:last-child{margin-bottom:0}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .row-4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-  label{font-size:11.5px;color:var(--muted);display:block;margin-bottom:7px;letter-spacing:.04em;font-weight:500}
-
-  input[type=text],input[type=number],input[type=date],input[type=time],select{
-    width:100%;background:var(--card-2);border:1px solid var(--line);color:var(--text);
-    border-radius:10px;padding:11px 13px;font:inherit;font-size:14px;outline:none;
-    transition:border-color .15s, box-shadow .15s, background .15s;
-  }
-  input:hover,select:hover{border-color:var(--line-2)}
-  input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
-  input[type=date],input[type=time]{color-scheme:dark}
-  select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");background-repeat:no-repeat;background-position:right 12px center;background-size:14px;padding-right:34px}
-
-  /* Color row */
-  .color-row{display:flex;align-items:center;gap:8px}
-  .color-row input[type=color]{
-    width:40px;height:40px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--card-2);padding:3px;cursor:pointer;
-  }
-  .color-row input[type=text]{flex:1;font-family:'JetBrains Mono',monospace;font-size:13px;text-transform:uppercase}
-  .color-row.disabled{opacity:.4;pointer-events:none}
-
-  /* Toggle switch */
-  .switch{display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;user-select:none;color:var(--text);font-weight:500}
-  .switch input{display:none}
-  .switch .track{
-    width:36px;height:20px;border-radius:99px;background:var(--card-2);border:1px solid var(--line);
-    position:relative;transition:background .15s, border-color .15s;
-    flex:none;
-  }
-  .switch .track::after{
-    content:'';position:absolute;top:1px;left:1px;width:16px;height:16px;border-radius:50%;
-    background:var(--muted);transition:left .18s, background .18s;
-  }
-  .switch input:checked + .track{background:var(--ok);border-color:var(--ok)}
-  .switch input:checked + .track::after{left:17px;background:#fff}
-
-  /* Segmented control */
-  .seg{
-    display:inline-flex;background:var(--card-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;width:100%;
-  }
-  .seg button{
-    flex:1;appearance:none;background:transparent;border:0;color:var(--muted);
-    padding:8px 10px;border-radius:8px;font:inherit;font-weight:600;font-size:12.5px;cursor:pointer;
-    letter-spacing:.02em;
-  }
-  .seg button.active{background:var(--card);color:var(--text)}
-
-  /* Buttons */
-  button.btn{
-    appearance:none;border:1px solid var(--line);background:var(--btn-sec-bg);color:var(--btn-sec-text);
-    padding:11px 18px;border-radius:99px;font:inherit;font-weight:600;cursor:pointer;font-size:13.5px;
-    transition:transform .05s ease, filter .15s, opacity .15s;
-    display:inline-flex;align-items:center;gap:8px;
-  }
-  button.btn:hover{filter:brightness(.96)}
-  button.btn:active{transform:translateY(1px)}
-  button.btn:disabled{opacity:.5;cursor:not-allowed}
-
-  button.btn.primary{
-    background:var(--accent);
-    color:#1E1E1E;border:1px solid var(--line);
-  }
-  button.btn.primary:hover{filter:brightness(1.06)}
-
-  button.btn .ico{width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.14);display:grid;place-items:center}
-  button.btn .ico svg{width:11px;height:11px}
-
-  /* Small secondary buttons (font loaders etc) */
-  .btn-sec{
-    appearance:none;background:var(--btn-sec-bg);border:1px solid var(--line);color:var(--muted);
-    padding:8px 12px;border-radius:8px;font:inherit;font-size:12px;font-weight:500;cursor:pointer;
-    display:inline-flex;align-items:center;gap:6px;
-    transition:color .15s,filter .15s;
-  }
-  .btn-sec:hover{color:var(--text);filter:brightness(.97)}
-  .btn-sec svg{flex:none}
-
-  /* ---- Preview ---- */
-  .preview-head{
-    display:flex;align-items:center;justify-content:space-between;
-    margin:0 -16px 16px;
-    padding:0 16px 14px;
-    border-bottom:1px solid var(--line);
-  }
-  .preview-head-title{font-size:14px;font-weight:600;color:var(--text)}
-  .size-pill{
-    padding:5px 11px;border:1px solid var(--line);border-radius:99px;font-size:11.5px;
-    color:var(--muted);background:var(--card-2);font-family:'JetBrains Mono',monospace;
+  .canvas {
+    position: relative;
+    width: 1440px;
+    height: 5899px;
+    margin: 0 auto;
+    background: transparent;
+    overflow: visible;
   }
 
-  .stage{
-    background-color:#0d0d0d;
-    background-image:
-      linear-gradient(45deg,#1a1a1a 25%,transparent 25%),
-      linear-gradient(-45deg,#1a1a1a 25%,transparent 25%),
-      linear-gradient(45deg,transparent 75%,#1a1a1a 75%),
-      linear-gradient(-45deg,transparent 75%,#1a1a1a 75%);
-    background-size:24px 24px;
-    background-position:0 0,0 12px,12px -12px,-12px 0;
-    border:1px solid var(--line);border-radius:var(--radius-sm);padding:32px 20px;
-    display:flex;align-items:center;justify-content:center;min-height:280px;overflow:hidden;
+  /* Hero / black background — full-bleed, always covers the whole canvas */
+  .bg-black {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 0;
+    width: max(100vw, 1440px);
+    height: 2231px;
+    /* Светлый фон: тёплый верх → лаванда → почти белый; тёмное появляется
+       только волной у блока «Что умеет GIFGAV» */
+    background: linear-gradient(
+      180deg,
+      #FFF2C8 0%,
+      #FDEBDD 7%,
+      #FCEEF2 12%,
+      #FFFFFF 20%,
+      #FFFFFF 100%
+    );
+    transform-origin: center top;
   }
-  .stage canvas{max-width:100%;height:auto;display:block;border-radius:6px}
+  /* Живой фон первого экрана: мягкие пятна цветов сайта медленно плавают поверх градиента */
+  .bg-black { overflow: hidden; }
+  .bg-black::before,
+  .bg-black::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    top: 0;
+    height: 100%;
+    pointer-events: none;
+    filter: blur(60px);
+    will-change: transform;
+  }
+  .bg-black::before {
+    background:
+      radial-gradient(36% 9% at 24% 6%, rgba(255, 170, 205, .22), transparent 70%),
+      radial-gradient(34% 9% at 76% 4%, rgba(255, 214, 120, .35), transparent 70%);
+    animation: hero-drift-a 18s ease-in-out infinite alternate;
+  }
+  .bg-black::after {
+    background:
+      none;   /* ниже первого экрана — чистый белый */
+    animation: hero-drift-b 22s ease-in-out infinite alternate;
+  }
+  @keyframes hero-drift-a {
+    0%   { transform: translate3d(-6%, -2%, 0) scale(1); }
+    50%  { transform: translate3d(5%, 4%, 0) scale(1.08); }
+    100% { transform: translate3d(-2%, 6%, 0) scale(.96); }
+  }
+  @keyframes hero-drift-b {
+    0%   { transform: translate3d(6%, 3%, 0) scale(1.05); }
+    50%  { transform: translate3d(-5%, -4%, 0) scale(.95); }
+    100% { transform: translate3d(3%, -6%, 0) scale(1.1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bg-black::before, .bg-black::after { animation: none; }
+  }
 
-  /* GIF result card */
-  .result{display:none}
-  .result.show{display:block}
-  /* Checkerboard wraps tightly around the image — inline-block shrinks to image size */
-  .result .gif-stage{
-    display:inline-block;
-    border-radius:var(--radius-sm);overflow:hidden;
-    background-color:#0d0d0d;
-    background-image:
-      linear-gradient(45deg,#1a1a1a 25%,transparent 25%),
-      linear-gradient(-45deg,#1a1a1a 25%,transparent 25%),
-      linear-gradient(45deg,transparent 75%,#1a1a1a 75%),
-      linear-gradient(-45deg,transparent 75%,#1a1a1a 75%);
-    background-size:18px 18px;
-    background-position:0 0,0 9px,9px -9px,-9px 0;
+  /* ===== Header ===== */
+  .header {
+    position: fixed;
+    left: 16px;
+    top: 16px;
+    right: 16px;
+    width: auto;
+    height: 48px;
+    z-index: 100;
+    color: #ffffff;
   }
-  html[data-theme=light] .result .gif-stage{
-    background-color:#e8e4de;
-    background-image:
-      linear-gradient(45deg,#dad6d0 25%,transparent 25%),
-      linear-gradient(-45deg,#dad6d0 25%,transparent 25%),
-      linear-gradient(45deg,transparent 75%,#dad6d0 75%),
-      linear-gradient(-45deg,transparent 75%,#dad6d0 75%);
+  .header .btn-login { right: 0; }
+  .lang-switch{
+    /* same height, border and type as the "Открыть" button next to it */
+    position:absolute; right:125px; top:0;
+    display:inline-flex; align-items:stretch; height:48px; box-sizing:border-box;
+    border:1px solid #160b22; border-radius:24px; padding:4px; gap:2px;
   }
-  .result .gif-stage img{display:block;max-width:100%;height:auto;border-radius:4px}
-  /* Footer: button + meta both left-aligned */
-  .result-footer{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-top:14px;flex-wrap:wrap}
-  .meta-text{font-size:12.5px;color:var(--muted);line-height:1.6}
+  .lang-switch button{
+    appearance:none; border:0; background:transparent; color:#160b22; cursor:pointer;
+    padding:0 16px; border-radius:20px; display:flex; align-items:center;
+    font-family:"Inter Tight","Inter Display",sans-serif; font-weight:700; font-size:18px;
+  }
+  .lang-switch button.active{ background:#160b22; color:#fff; }
+  .header .logo {
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 182.524px;
+    height: 32px;
+    color: #160b22;
+    cursor: pointer;
+  }
+  .header .logo use { fill: currentColor; }
+  .header .logo svg { width: 100%; height: 100%; display: block; }
+  .btn-login {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 109px;
+    height: 48px;
+    border-radius: 24px;
+    border: 1px solid #ffffff;
+    color: #ffffff;
+    font-family: "Inter Tight", "Inter Display", sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 22px;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-login.dark {
+    color: #10091a;
+    border-color: #10091a;
+  }
 
-  /* Actions */
-  .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
-  .status{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12.5px;margin-top:14px}
-  .progress{
-    flex:1;height:5px;background:var(--card-2);border-radius:99px;overflow:hidden;border:1px solid var(--line);
+  /* ===== Hero ===== */
+  /* Ряд первого экрана — в колонке шириной с три карточки ниже (1216px) */
+  .hero-row {
+    position: absolute;
+    top: 184px;
+    left: 112px;
+    width: 1216px;
+    display: flex;
+    flex-direction: column;     /* по центру: заголовок → кнопка → видео */
+    align-items: center;
+    gap: 64px;
+    text-align: center;
   }
-  .progress > div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .2s}
+  .hero-text {
+    flex: none;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+  }
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 44px;
+  }
+  .hero-meta span {
+    font-family: "Inter Tight", "Inter Display", sans-serif;
+    font-weight: 500;
+    font-size: 36px;
+    line-height: 44px;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .hero-meta .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.5);
+  }
+  /* слово с дефисом («GIF-таймер») не рвётся по дефису */
+  .hero-title .nw { white-space: nowrap; }
+  /* на светлом фоне — тёмный текст сайта */
+  .hero-text .hero-title { color: #160b22; }
+  .hero-text .btn-cta { border-color: #160b22; color: #160b22; }
+  .hero-title {
+    margin-top: 0;
+    text-wrap: balance;
+    font-family: "SF Pro Display", -apple-system, "Inter Tight", sans-serif;
+    font-weight: 700;
+    font-size: 64px;
+    line-height: 1.12;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+  .btn-cta {
+    margin-top: 64px;
+    width: 342px;
+    height: 96px;
+    border-radius: 48px;
+    border: 2px solid #fff;
+    background: transparent;
+    color: #fff;
+    font-family: "Inter Tight", "Inter Display", sans-serif;
+    font-weight: 700;
+    font-size: 36px;
+    line-height: 44px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-cta.dark {
+    border-color: #2b2b49;
+    color: #2b2b49;
+  }
 
-  /* Left sidebar — 3 separate cards stacked */
-  #controls{display:flex;flex-direction:column;gap:14px}
+  /* ===== Промо-видео в окне браузера (мокап) ===== */
+  .browser {
+    position: relative;
+    flex: none;
+    width: 100%;                /* по ширине трёх карточек ниже */
+    text-align: left;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(22, 11, 34, .08);   /* без тени, только тонкая граница */
+  }
+  .browser .bw-bar {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 18px;
+    background: #F3F1F8;
+    border-bottom: 1px solid rgba(22, 11, 34, .07);
+  }
+  .browser .bw-dots { display: flex; gap: 8px; flex: none; }
+  .browser .bw-dots i { width: 12px; height: 12px; border-radius: 50%; background: #FF5F57; }
+  .browser .bw-dots i:nth-child(2) { background: #FEBC2E; }
+  .browser .bw-dots i:nth-child(3) { background: #28C840; }
+  .browser .bw-url {
+    flex: 1;
+    max-width: 520px;
+    margin: 0 auto;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 999px;
+    background: #fff;
+    color: #6b6478;
+    font: 500 14px/1 "SF Pro Display", -apple-system, sans-serif;
+    transform: translateX(-38px);   /* по центру окна, с поправкой на точки слева */
+    font-weight: 500;
+  }
+  .browser .bw-url svg { flex: none; }
+  .browser video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #F5F5F5; }
 
-  /* Panel fold — one per card */
-  .panel-fold > summary{
-    list-style:none;cursor:pointer;user-select:none;
-    padding:0;font-size:13.5px;font-weight:600;color:var(--text);
-    display:flex;align-items:center;justify-content:space-between;gap:10px;
+  /* ===== 3 dark feature cards ===== */
+  .feat-cards {
+    position: absolute;
+    left: 112px;
+    top: 1435px;           /* more air above & below the 3-card block */
+    width: 1216px;
+    height: 440px;
+    display: flex;
+    gap: 32px;
   }
-  /* Divider under title — stretched to full card width when open */
-  .panel-fold[open] > summary{
-    margin:0 -16px;
-    padding:0 16px 14px;
-    border-bottom:1px solid var(--line);
+  .feat-card {
+    width: 384px;
+    height: 440px;
+    border-radius: 24px;
+    padding: 24px;
+    /* матовое стекло, как у строк в блоке «Что умеет GIFGAV»: фон просвечивает размытым */
+    background: #292833B8;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;   /* icon at top, text at bottom */
+    color: #fff;
   }
-  .panel-fold > summary::-webkit-details-marker{display:none}
-  .panel-fold > summary::after{
-    content:'';flex:none;width:7px;height:7px;
-    border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);
-    transform:rotate(45deg);transition:transform .2s;
+  .feat-card .feat-card-ico { width: 144px; height: 144px; display: block; object-fit: contain; }
+  .feat-card h3 {
+    font-family: "SF Pro Display", -apple-system, sans-serif;
+    font-weight: 500;
+    font-size: 36px;
+    line-height: 44px;
+    color: #fff;
   }
-  .panel-fold[open] > summary::after{transform:rotate(-135deg)}
-  /* 20px gap between fields; margin-bottom on .field must be 0 to avoid double-spacing */
-  .panel-body{padding-top:20px;padding-bottom:0;display:flex;flex-direction:column;gap:20px}
-  .panel-body .field{margin-bottom:0}
+  .feat-card p {
+    margin-top: 12px;
+    font-family: "SF Pro Display", -apple-system, sans-serif;
+    font-size: 24px;
+    line-height: 32px;
+    color: #fff;
+    opacity: 0.78;
+  }
 
+  /* ===== Big features container (white → purple → black) ===== */
+  .features-block {
+    /* Full-bleed background, like .bg-black; content stays centred below */
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 2267px;
+    width: max(100vw, 1440px);
+    height: 3082px;
+    border-radius: 0 0 48px 48px;
+    overflow: hidden;
+    background:
+      linear-gradient(
+        to bottom,
+        #FFFFFF 0%,
+        #FFFFFF 4%,
+        #9797F9 25%,
+        #000000 50%
+      );
+  }
+  .features-inner {
+    position: absolute;
+    left: calc(50% - 608px);   /* 1216px column centred, same spot as before */
+    top: 128px;
+    width: 1216px;
+  }
+  .feat-heading {
+    width: 800px;
+    margin: 0 auto 64px;
+    font-family: "SF Pro Display", -apple-system, sans-serif;
+    font-weight: 700;
+    font-size: 64px;
+    line-height: 72px;
+    letter-spacing: -0.5px;
+    color: #fff;
+  }
+  .feat-groups {
+    width: 800px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 64px;
+  }
+  .feat-group h3 {
+    font-family: "SF Pro Display", -apple-system, sans-serif;
+    font-weight: 700;
+    font-size: 48px;
+    line-height: 56px;
+    color: #fff;
+    margin-bottom: 32px;
+  }
+  .feat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .feat-row {
+    width: 800px;
+    border-radius: 24px;
+    background: #292833B8;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 24px;
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+  }
+  .feat-row .ico {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .feat-row .ico img { width: 100%; height: 100%; object-fit: contain; }
+  .feat-row .ico .material-symbols-rounded {
+    font-family: "Material Symbols Rounded";
+    font-weight: normal;
+    font-style: normal;
+    font-size: 40px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    direction: ltr;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "liga";
+    font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+  }
+  .feat-row .ico .icon-purple { color: #b1acff; }
+  .feat-row .ico .icon-blue   { color: #8ec9ff; }
+  .feat-row .ico .icon-green  { color: #8effc1; }
+  .feat-row .ico .icon-pink   { color: #ff8ec9; }
+  .feat-row .txt {
+    font-family: "Inter Tight", "Inter Display", sans-serif;
+    font-size: 32px;
+    line-height: 40px;
+    color: #d8d7e0;
+    flex: 1;
+  }
 
-  /* Help text */
-  .help{font-size:12px;color:var(--muted);line-height:1.55;margin-top:8px}
-  .help code{background:var(--card-2);padding:1px 6px;border-radius:5px;border:1px solid var(--line);font-size:11.5px;font-family:'JetBrains Mono',monospace}
+  .features-bottom {
+    margin: 96px auto 0;
+    width: 770px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+  }
 
-  /* Loader overlay */
-  .overlay{position:fixed;inset:0;background:rgba(10,10,10,.78);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:10}
-  .overlay.active{display:flex}
-  .overlay .card{min-width:320px;max-width:90vw}
-  .overlay h3{margin:0 0 14px;font-size:15px;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
-  .overlay h3 .spin{
-    width:18px;height:18px;border-radius:50%;
-    border:2px solid var(--card-2);border-top-color:var(--accent);
-    animation:spin .8s linear infinite;
+  /* ===== Footer ===== */
+  .bottom-section {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max(100vw, 1440px);
+    box-sizing: border-box;
+    padding: 0 16px;
+    top: 5541px;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
   }
-  @keyframes spin{to{transform:rotate(360deg)}}
-
-  /* Icons */
-  .ico-sm{width:14px;height:14px}
-
-  /* Slider + numeric input pair */
-  .slider-row{display:grid;grid-template-columns:1fr 90px;gap:10px;align-items:center}
-  input[type=range]{
-    -webkit-appearance:none;appearance:none;width:100%;background:transparent;cursor:pointer;
-    height:38px;outline:none;margin:0;padding:0;
+  .big-logo {
+    width: 100%;
+    color: #e9e8f4;
+    display: block;
   }
-  input[type=range]::-webkit-slider-runnable-track{
-    height:4px;background:var(--card-2);border-radius:99px;border:1px solid var(--line);
+  .big-logo svg { width: 100%; height: auto; display: block; }
+  .footer-row {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
   }
-  input[type=range]::-moz-range-track{
-    height:4px;background:var(--card-2);border-radius:99px;border:1px solid var(--line);
+  .footer {
+    width: auto;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
-  input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;
-    background:#1E1E1E;border:none;
-    margin-top:-6px;cursor:pointer;
-    transition:transform .1s;
+  .footer span {
+    font-family: "Inter Tight", "Inter Display", sans-serif;
+    font-size: 24px;
+    line-height: 32px;
+    color: #1e1e1e;
   }
-  html[data-theme=dark] input[type=range]::-webkit-slider-thumb{background:#fff}
-  input[type=range]::-moz-range-thumb{
-    width:16px;height:16px;border-radius:50%;
-    background:#1E1E1E;border:none;
-    cursor:pointer;
+  .footer .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e0e0e0;
   }
-  html[data-theme=dark] input[type=range]::-moz-range-thumb{background:#fff}
-  input[type=range]:active::-webkit-slider-thumb{transform:scale(1.1)}
-
-  /* Mini button */
-  .btn-mini{
-    appearance:none;background:var(--card-2);border:1px solid var(--line);color:var(--muted);
-    padding:7px 10px;border-radius:8px;font:inherit;font-size:11.5px;font-weight:500;cursor:pointer;
-    display:inline-flex;align-items:center;gap:6px;
-    transition:color .15s, border-color .15s;
+  .footer-actions { display: flex; align-items: center; gap: 12px; }
+  .tg-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+  .tg-link span { transition: color .15s; }
+  .tg-link:hover span { color: #2AABEE; }
+  .btn-support {
+    height: 48px; padding: 0 22px; border-radius: 24px; border: 0;
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+    background: #10091a; color: #fff;
+    font-family: "Inter Tight", "Inter Display", sans-serif; font-weight: 700; font-size: 18px; line-height: 22px;
+    transition: transform .15s;
   }
-  .btn-mini:hover{color:var(--text);border-color:var(--line-2)}
-  .font-stack{display:flex;flex-direction:column;gap:8px}
-  .font-stack .btn-sec{width:100%;justify-content:center}
-
-  /* Hide-on-mode */
-  .show-date,.show-duration{display:none}
-  body[data-mode=date] .show-date{display:block}
-  body[data-mode=duration] .show-duration{display:block}
-
-  /* Conditional visibility */
-  body[data-transparent=on] .hide-on-transparent{display:none !important}
-  body[data-labels=off]     .hide-on-no-labels{display:none !important}
-  body[data-labels=off]     .pair-labels{grid-template-columns:1fr}
-  body[data-style=text]     .blocks-fold{display:none !important}
-
-  /* ---- Light theme ---- */
-  html[data-theme=light]{
-    --bg:#f0ece6;--bg-2:#e6e2db;--card:#fff;--card-2:#f5f3f0;
-    --line:rgba(30,30,30,0.12);--line-2:rgba(30,30,30,0.20);--text:#1a1814;
-    --muted:#6b6560;--muted-2:#9b9690;
-    --shadow:0 4px 24px rgba(0,0,0,.08);
-    --btn-sec-bg:#F2EFE9;--btn-sec-text:#1E1E1E;
+  .btn-support svg { color: #FF5A8A; }
+  .btn-support:hover { transform: translateY(-1px); }
+  .btn-login-footer {
+    width: 109px;
+    height: 48px;
+    border-radius: 24px;
+    border: 1px solid #10091a;
+    background: transparent;
+    color: #10091a;
+    font-family: "Inter Tight", "Inter Display", sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
-  html[data-theme=light] body{background:var(--bg)}
-  html[data-theme=light] header{background:rgba(240,236,230,.88);backdrop-filter:blur(12px)}
-  html[data-theme=light] input[type=date],html[data-theme=light] input[type=time]{color-scheme:light}
-  html[data-theme=light] .stage{
-    background-color:#e8e4de;
-    background-image:
-      linear-gradient(45deg,#dad6d0 25%,transparent 25%),
-      linear-gradient(-45deg,#dad6d0 25%,transparent 25%),
-      linear-gradient(45deg,transparent 75%,#dad6d0 75%),
-      linear-gradient(-45deg,transparent 75%,#dad6d0 75%);
-    background-size:24px 24px;
-    background-position:0 0,0 12px,12px -12px,-12px 0;
-  }
-  html[data-theme=light] .result .gif-box{
-    background-color:#e8e4de;
-    background-image:
-      linear-gradient(45deg,#dad6d0 25%,transparent 25%),
-      linear-gradient(-45deg,#dad6d0 25%,transparent 25%),
-      linear-gradient(45deg,transparent 75%,#dad6d0 75%),
-      linear-gradient(-45deg,transparent 75%,#dad6d0 75%);
-    background-size:18px 18px;
-    background-position:0 0,0 9px,9px -9px,-9px 0;
-  }
-  html[data-theme=light] .overlay{background:rgba(245,245,247,.88)}
-  html[data-theme=light] select{
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6b72' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
-  }
-  html[data-theme=light] button.btn.white{background:var(--card-2);color:var(--text);border-color:var(--line)}
-  html[data-theme=light] button.btn.white:hover{background:var(--line);border-color:var(--line-2)}
-
-  /* ---- Theme toggle buttons ---- */
-  .theme-btns{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px}
-  .theme-btns button{
-    appearance:none;background:transparent;border:0;color:var(--muted);
-    width:32px;height:32px;border-radius:99px;cursor:pointer;
-    display:grid;place-items:center;transition:background .15s,color .15s;
-  }
-  .theme-btns button:hover{color:var(--text)}
-  .theme-btns button.active{background:var(--card-2);color:var(--text)}
-
-  /* ---- Secondary font buttons ---- */
-  .btn-sec{
-    appearance:none;background:var(--card-2);border:1px solid var(--line);color:var(--muted);
-    padding:10px 14px;border-radius:10px;font:inherit;font-size:13px;font-weight:500;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
-    transition:color .15s,border-color .15s,background .15s;
-  }
-  .btn-sec:hover{color:var(--text);border-color:var(--line-2)}
-  .btn-sec svg{flex:none}
 </style>
-</head>
-<body data-mode="date" data-transparent="on" data-labels="on">
 
-<header>
-  <div class="brand">
-    <svg class="logo" viewBox="0 0 185 33" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-label="Countdown Timer GIF" role="img">
-      <path d="M70.248 7.46676C71.4758 7.46679 72.6689 7.6398 73.8271 7.98727C75.0086 8.33476 76.0746 8.82174 77.0244 9.44723C77.9741 10.0727 78.7503 10.7908 79.3525 11.6015L76.9199 14.1386C76.2251 13.4669 75.5068 12.9108 74.7656 12.4707C74.0475 12.0305 73.3055 11.6945 72.541 11.4629C71.7767 11.2312 71.0124 11.1152 70.248 11.1152C68.997 11.1152 67.8381 11.3352 66.7725 11.7754C65.7301 12.2155 64.8039 12.8296 63.9932 13.6171C63.2055 14.4048 62.5915 15.3318 62.1514 16.3974C61.7112 17.4399 61.4902 18.5869 61.4902 19.8379C61.4903 21.0422 61.7224 22.1887 62.1855 23.2773C62.6489 24.343 63.2858 25.2819 64.0967 26.0927C64.9307 26.9035 65.8807 27.5405 66.9463 28.0039C68.0351 28.4672 69.1821 28.6982 70.3867 28.6982C71.2901 28.6982 72.1472 28.5712 72.958 28.3164C73.7687 28.0384 74.4869 27.6562 75.1123 27.1699C75.7377 26.6834 76.2248 26.1273 76.5723 25.5019C76.9198 24.8532 77.0938 24.1693 77.0938 23.4511V23.2431H70.1777V19.5244H80.9512C80.9975 19.7792 81.0315 20.0342 81.0547 20.289C81.0779 20.5207 81.0898 20.7527 81.0898 20.9843C81.113 21.1927 81.124 21.401 81.124 21.6093C81.124 23.2078 80.846 24.6677 80.29 25.9882C79.734 27.2855 78.958 28.4096 77.9619 29.3593C76.989 30.309 75.8418 31.0502 74.5215 31.583C73.2243 32.0925 71.8111 32.3476 70.2822 32.3476C68.5216 32.3476 66.8766 32.0346 65.3477 31.4091C63.8189 30.7605 62.4756 29.8684 61.3174 28.7334C60.159 27.5982 59.2551 26.2773 58.6064 24.7714C57.9811 23.2427 57.668 21.5982 57.668 19.8379C57.668 18.1004 57.981 16.4784 58.6064 14.9726C59.2551 13.4668 60.1471 12.1578 61.2822 11.0459C62.4406 9.91069 63.7845 9.02976 65.3135 8.40426C66.8424 7.77885 68.4875 7.46676 70.248 7.46676Z"/>
-      <path d="M129.537 7.46676C130.765 7.46676 131.958 7.63984 133.116 7.98727C134.298 8.33476 135.364 8.82173 136.313 9.44723C137.263 10.0727 138.039 10.7908 138.642 11.6015L136.209 14.1386C135.514 13.4668 134.796 12.9108 134.055 12.4707C133.337 12.0306 132.595 11.6945 131.831 11.4629C131.067 11.2312 130.302 11.1152 129.537 11.1152C128.286 11.1152 127.128 11.3353 126.062 11.7754C125.02 12.2155 124.093 12.8295 123.282 13.6171C122.495 14.4048 121.881 15.3318 121.44 16.3974C121 17.4398 120.78 18.587 120.78 19.8379C120.78 21.0423 121.012 22.1887 121.476 23.2773C121.939 24.343 122.576 25.2819 123.387 26.0927C124.221 26.9034 125.171 27.5406 126.236 28.0039C127.325 28.4671 128.472 28.6982 129.677 28.6982C130.58 28.6982 131.437 28.5712 132.248 28.3164C133.059 28.0384 133.777 27.6563 134.402 27.1699C135.028 26.6835 135.514 26.1273 135.861 25.5019C136.209 24.8532 136.383 24.1693 136.383 23.4511V23.2431H129.468V19.5244H140.24C140.287 19.7792 140.322 20.0342 140.345 20.289C140.368 20.5207 140.379 20.7527 140.379 20.9843C140.402 21.1927 140.414 21.401 140.414 21.6093C140.414 23.2078 140.136 24.6677 139.58 25.9882C139.024 27.2855 138.248 28.4095 137.252 29.3593C136.279 30.3091 135.132 31.0502 133.812 31.583C132.514 32.0926 131.101 32.3476 129.572 32.3476C127.812 32.3476 126.167 32.0346 124.638 31.4091C123.109 30.7605 121.765 29.8685 120.606 28.7334C119.448 27.5982 118.545 26.2773 117.896 24.7714C117.271 23.2426 116.958 21.5983 116.958 19.8379C116.958 18.1004 117.271 16.4784 117.896 14.9726C118.545 13.4669 119.436 12.1578 120.571 11.0459C121.73 9.91071 123.074 9.02976 124.603 8.40426C126.131 7.77878 127.777 7.46678 129.537 7.46676Z"/>
-      <path fill-rule="evenodd" clip-rule="evenodd" d="M16.5791 3.83883C20.7768 -0.726014 29.9156 -1.34095 34.7656 2.64742C36.5094 4.07565 37.1464 6.46246 39.6895 6.66988C42.4473 6.89489 45.2265 7.70335 47.9443 8.18453C48.2506 11.6126 47.3039 14.7578 44.9531 17.3584C42.4182 20.3221 38.4088 20.5517 34.7412 21.0644C30.5092 21.6561 28.9058 24.4174 27.8184 27.9296L27.3574 29.4853C27.0989 30.3272 26.8175 31.1637 26.5342 32H16.8184C16.9585 31.703 17.1045 31.4085 17.2588 31.1191C18.0717 29.5942 18.9284 27.8824 19.8105 26.4111C21.4496 23.6777 24.0869 21.2486 27.1084 20.0058C28.7051 19.3555 30.3897 18.8067 32.0879 18.4755C35.5108 17.8048 39.9099 18.1126 42.6387 15.7226C43.4752 14.9898 43.7533 14.2259 44.2744 13.333C42.5312 12.2629 42.3064 11.8797 41.4658 10.1093C39.9879 9.53939 37.1407 9.30862 36.0742 8.70504C35.273 8.25061 34.0418 5.49808 32.6611 4.69625C30.2478 3.29506 27.9188 3.03995 25.2061 3.08199C25.2231 5.70104 25.3442 8.29477 25.3057 10.9306C25.2611 13.9804 25.5463 17.3262 23.1553 19.7353C20.4108 22.4232 15.404 22.3929 12.5986 19.8046C11.6678 18.9455 11.0117 17.4041 10.7451 16.2226C9.28731 17.9248 1.57296 27.8749 0 29.8086V25.4179C5.12973 18.1103 10.5236 10.4592 16.5791 3.83883ZM17.5 9.99996C17.4975 10.9272 17.1282 11.8159 16.4727 12.4716C15.8168 13.1275 14.9275 13.4975 14 13.5V14.5C14.9275 14.5024 15.8168 14.8715 16.4727 15.5273C17.1285 16.1831 17.4976 17.0725 17.5 18H18.5C18.5028 17.0726 18.8726 16.184 19.5283 15.5283C20.1841 14.8725 21.0726 14.5028 22 14.5V13.5C21.0725 13.4975 20.1832 13.1275 19.5273 12.4716C18.8718 11.8159 18.5025 10.9272 18.5 9.99996H17.5Z"/>
-      <path d="M94.9854 11.1504H91.0586V28.5254H94.9854V32H83.3789V28.5254H87.3047V11.1504H83.3789V7.67477H94.9854V11.1504Z"/>
-      <path d="M115.263 11.289H103.239V18.0302H113.699V21.6445H103.239V32H99.4863V7.67477H115.263V11.289Z"/>
-      <path fill-rule="evenodd" clip-rule="evenodd" d="M154.274 7.67477L163.622 32H159.626L157.333 25.9531H147.157L144.857 32H141.034L150.452 7.67477H154.274ZM152.154 12.1923C151.969 12.7946 151.761 13.4317 151.529 14.1035C151.321 14.7752 151.112 15.4123 150.903 16.0146C150.695 16.5938 150.521 17.0807 150.382 17.4746L148.532 22.3398H155.963L154.065 17.3349C153.996 17.1724 153.857 16.779 153.648 16.1543C153.463 15.5288 153.243 14.8337 152.988 14.0693L152.294 11.9843L152.262 11.8837L152.154 12.1923Z"/>
-      <path d="M171.406 22.4433C171.684 23.1615 171.927 23.8105 172.136 24.3896C172.367 24.9688 172.564 25.5017 172.727 25.9882C172.868 26.3919 173 26.778 173.124 27.1464C173.153 27.0505 173.183 26.9536 173.213 26.8564C173.398 26.2542 173.607 25.594 173.839 24.8759C174.094 24.1578 174.395 23.3467 174.742 22.4433L180.128 7.67477H184.507L174.707 32H171.059L161.329 7.67477H165.603L171.406 22.4433Z"/>
-      <path d="M31.1377 6.76363C32.0303 6.76386 32.7544 7.45976 32.7549 8.31832C32.7548 9.17727 32.0306 9.87375 31.1377 9.87398C30.2445 9.87398 29.5196 9.17741 29.5195 8.31832C29.5201 7.45962 30.2448 6.76363 31.1377 6.76363Z"/>
-    </svg>
-  </div>
-  <div style="display:flex;align-items:center;gap:10px">
-    <div class="theme-btns" id="themeToggle">
-      <button data-theme="system" title="System theme">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-      </button>
-      <button data-theme="light" title="Light theme">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-      </button>
-      <button data-theme="dark" title="Dark theme">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
+</head>
+<body style="">
+<div class="canvas">
+
+  <!-- Black background sections -->
+  <div class="bg-black"></div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo" role="link" tabindex="0" aria-label="GIFGAV — наверх" title="Наверх">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 182.524 32" fill="none">
+        <use href="#gifgav-logo"></use>
+      </svg>
     </div>
-    <div class="lang" id="langToggle">
+    <div class="lang-switch" id="langSwitch">
       <button data-lang="ru">RU</button>
       <button data-lang="en">EN</button>
     </div>
-    <button class="logout-btn" id="logoutBtn" title="Выйти / Sign out" aria-label="Sign out">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-        <polyline points="16 17 21 12 16 7"/>
-        <line x1="21" y1="12" x2="9" y2="12"/>
+    <a class="btn-login" href="app.html" data-i18n="login" style="border-color: rgb(22, 11, 34); color: rgb(22, 11, 34); text-decoration:none">Открыть</a>
+  </div>
+
+  <!-- Hero: text + video in one row across almost the full window -->
+  <div class="hero-row">
+  <div class="hero-text">
+    <div class="hero-title" data-i18n="heroTitle">Сгенерируй бесплатно свой <span class="nw">GIF-таймер</span><br>для&nbsp;писем, сайтов и&nbsp;прочее</div>
+    <button class="btn-cta" data-i18n="tryBtn">Попробовать</button>
+  </div>
+
+  <div class="browser">
+    <div class="bw-bar">
+      <span class="bw-dots"><i></i><i></i><i></i></span>
+      <div class="bw-url">
+        <span data-i18n="bwTitle">gifgav — генератор gif-таймеров</span>
+      </div>
+    </div>
+    <video src="assets/promo.mp4" poster="assets/promo-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="GIFGAV demo"></video>
+  </div>
+  </div>
+
+  <!-- 3 dark feature cards -->
+  <div class="feat-cards">
+    <div class="feat-card">
+      <img class="feat-card-ico" src="assets/card-nocode.png" alt="">
+      <div>
+        <h3 data-i18n="card1Title">No-code сервис</h3>
+        <p data-i18n="card1Desc">Настройте и кастомизируйте GIF-таймер за 1 минуту под свою задачу</p>
+      </div>
+    </div>
+    <div class="feat-card">
+      <img class="feat-card-ico" src="assets/card-langs.png" alt="">
+      <div>
+        <h3 data-i18n="card2Title">17 языков</h3>
+        <p data-i18n="card2Desc">Сервис локализует GIF-таймеры сразу под выбранные языки</p>
+      </div>
+    </div>
+    <div class="feat-card">
+      <img class="feat-card-ico" src="assets/card-branding.png" alt="">
+      <div>
+        <h3 data-i18n="card3Title">Брендинг</h3>
+        <p data-i18n="card3Desc">Цвета, шрифты, стили и анимации настраиваются в одном месте</p>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Big features block -->
+  <div class="features-block" style="text-align: left; background-position: center top;">
+    <div class="features-inner">
+      <h2 class="feat-heading" data-i18n="featHeading">Что умеет GIFGAV</h2>
+      <div class="feat-groups">
+        <!-- Настройки -->
+        <div class="feat-group">
+          <h3 style="color: rgb(43, 43, 73)" data-i18n="grpSettings">Настройки</h3>
+          <div class="feat-list">
+            <div class="feat-row"><div class="ico"><img src="assets/icons/calendar_clock.png" alt=""></div><div class="txt" data-i18n="f1">Настройка таймера по точной дате или ручной длительности.</div></div>
+            <div class="feat-row"><div class="ico"><img src="assets/icons/stacks.png" alt=""></div><div class="txt" data-i18n="f3">Управление FPS (кадрами в секунду) и общей длительностью GIF.</div></div>
+            <div class="feat-row"><div class="ico"><img src="assets/icons/view_column.png" alt=""></div><div class="txt" data-i18n="f4">Отображение любых комбинаций (Дни : Часы : Минуты : Секунды).</div></div>
+            <div class="feat-row"><div class="ico"><img src="assets/icons/border_horizontal.png" alt=""></div><div class="txt" data-i18n="f5">Настройка символов и знаков между блоками времени.</div></div>
+            <div class="feat-row"><div class="ico"><img src="assets/icons/repeat.png" alt=""></div><div class="txt" data-i18n="f6">Настройка зацикливания: бесконечная анимация или проигрывание ровно один раз.</div></div>
+          </div>
+        </div>
+
+        <!-- Стили -->
+        <div class="feat-group">
+          <h3 data-i18n="grpStyles">Стили</h3>
+          <div class="feat-list">
+            <div class="feat-row"><div class="ico"><img src="assets/icons/style.png" alt=""></div><div class="txt" data-i18n="f7">Выбор визуальных стилей.</div></div>
+            <div class="feat-row"><div class="ico"><img src="assets/icons/animation.png" alt=""></div><div class="txt" data-i18n="f8">Выбор эффектов смены цифр.</div></div>
+            <div class="feat-row"><div class="ico"><img src="assets/icons/background_grid_small.png" alt=""></div><div class="txt" data-i18n="f9">Поддержка прозрачного фона или заливки в любые цвета бренда.</div></div>
+            <div class="feat-row"><div class="ico"><img src="assets/icons/colors.png" alt=""></div><div class="txt" data-i18n="f10">Раздельная настройка цветов для цифр и текстовых подписей.</div></div>
+            <div class="feat-row"><div class="ico"><img src="assets/icons/translate.png" alt=""></div><div class="txt" data-i18n="f11">Выбор нескольких языков для подписей.</div></div>
+            <div class="feat-row"><div class="ico"><img src="assets/icons/hdr_auto.png" alt=""></div><div class="txt" data-i18n="f12">Доступ к шрифтам, установленным на компьютере.</div></div>
+          </div>
+        </div>
+
+        <!-- Экспорт -->
+        <div class="feat-group">
+          <h3 data-i18n="grpExport">Экспорт</h3>
+          <div class="feat-list">
+            <div class="feat-row"><div class="ico"><img src="assets/icons/signal_cellular_alt.png" alt=""></div><div class="txt" data-i18n="f13">Рендеринг в честном качестве 1х, 2х и 3х без потери четкости и апскейла.</div></div>
+            <div class="feat-row"><div class="ico"><img src="assets/icons/format_list_bulleted.png" alt=""></div><div class="txt" data-i18n="f14">Автоматическая сборка таймеров на разных языках в один готовый ZIP-архив.</div></div>
+          </div>
+        </div>
+
+        <!-- Безопасность -->
+        <div class="feat-group">
+          <h3 data-i18n="grpSecurity">Безопасность</h3>
+          <div class="feat-list">
+            <div class="feat-row"><div class="ico"><img src="assets/icons/verified_user.png" alt=""></div><div class="txt" data-i18n="f15">100% локально: GIF рендерится прямо в вашем браузере — без серверов, аккаунтов и трекинга.</div></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="features-bottom">
+        <button class="btn-cta" style="margin:0;" data-i18n="tryBtn">Попробовать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer block -->
+  <div class="bottom-section" style="align-items: stretch; text-align: center;">
+    <div class="big-logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1408 246" fill="currentColor">
+        <use href="#gifgav-logo-big"></use>
       </svg>
-    </button>
-  </div>
-</header>
-
-<div class="layout">
-
-  <!-- ============ CONTROLS ============ -->
-  <div id="controls">
-
-    <!-- 1. Настройки -->
-    <div class="card">
-    <details class="panel-fold" open>
-      <summary><span data-i18n="settings">Настройки</span></summary>
-      <div class="panel-body">
-
-        <div class="field">
-          <label data-i18n="timerMode">Режим таймера</label>
-          <div class="seg" id="modeSeg">
-            <button class="active" data-mode="duration" data-i18n="modeDuration">Длительность</button>
-            <button data-mode="date" data-i18n="modeDate">До даты</button>
-          </div>
-        </div>
-
-        <div class="field show-date">
-          <label data-i18n="targetDate">Дата и время окончания</label>
-          <div class="row">
-            <input type="date" id="targetDate" />
-            <input type="time" id="targetTime" />
-          </div>
-        </div>
-
-        <div class="field show-duration">
-          <label data-i18n="duration">Длительность</label>
-          <div class="row">
-            <select id="durUnit">
-              <option value="d" data-i18n="unitDays">Дни</option>
-              <option value="h" data-i18n="unitHours">Часы</option>
-              <option value="m" data-i18n="unitMinutes">Минуты</option>
-              <option value="s" data-i18n="unitSeconds">Секунды</option>
-            </select>
-            <input type="number" id="durValue" min="1" max="365" value="2" />
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="field">
-            <label data-i18n="fps">Кадров в секунду</label>
-            <select id="fps">
-              <option value="1">1</option>
-              <option value="2" selected>2</option>
-              <option value="4">4</option>
-              <option value="5">5</option>
-              <option value="10">10</option>
-              <option value="12">12</option>
-              <option value="15">15</option>
-              <option value="24">24</option>
-            </select>
-          </div>
-          <div class="field">
-            <label data-i18n="gifLength">Длительность GIF, сек</label>
-            <input type="number" id="gifDuration" min="2" max="60" value="10" />
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="field">
-            <label data-i18n="segments">Сегменты</label>
-            <select id="units">
-              <option value="dhms" data-i18n="segDHMS">Д : Ч : М : С</option>
-              <option value="hms" data-i18n="segHMS">Ч : М : С</option>
-              <option value="ms" data-i18n="segMS">М : С</option>
-            </select>
-          </div>
-          <div class="field">
-            <label data-i18n="separator">Разделитель</label>
-            <select id="separator">
-              <option value="colon" data-i18n="sepColon">«:» двоеточие</option>
-              <option value="space" data-i18n="sepSpace">пробел</option>
-              <option value="none" data-i18n="sepNone">нет</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="field">
-          <label data-i18n="gap">Отступ между значениями, px</label>
-          <div class="slider-row">
-            <input type="range" id="gapRange" min="0" max="120" value="12" />
-            <input type="number" id="gap" min="0" max="120" value="12" />
-          </div>
-        </div>
-
-        <div class="field">
-          <label class="switch" style="margin-bottom:0">
-            <input type="checkbox" id="loopGif" checked />
-            <span class="track"></span>
-            <span data-i18n="loopGif">Зациклить GIF</span>
-          </label>
-        </div>
-
-      </div>
-    </details>
     </div>
-
-    <!-- 2. Стили -->
-    <div class="card">
-    <details class="panel-fold" open>
-      <summary><span data-i18n="styles">Стили</span></summary>
-      <div class="panel-body">
-
-        <div class="field">
-          <label data-i18n="style">Стиль</label>
-          <select id="style">
-            <option value="text" data-i18n="styleText">Текст</option>
-            <option value="boxes" data-i18n="styleBoxes">Текст в блоке</option>
-            <option value="flip" data-i18n="styleFlip">Переворачивающий</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label class="switch" style="margin-bottom:0">
-            <input type="checkbox" id="transparentBg" checked />
-            <span class="track"></span>
-            <span data-i18n="transparentBg">Прозрачный фон GIF</span>
-          </label>
-        </div>
-
-        <div class="field hide-on-transparent" id="bgField">
-          <label data-i18n="bgColor">Цвет фона</label>
-          <div class="color-row" id="bgRow">
-            <input type="color" id="bg" value="#171717" />
-            <input type="text" id="bgText" value="#171717" />
-          </div>
-        </div>
-
-        <div class="field">
-          <label data-i18n="fgColor">Цвет цифр</label>
-          <div class="color-row">
-            <input type="color" id="fg" value="#ffffff" />
-            <input type="text" id="fgText" value="#ffffff" />
-          </div>
-        </div>
-
-        <div class="field">
-          <label class="switch" style="margin-bottom:0">
-            <input type="checkbox" id="showLabels" checked />
-            <span class="track"></span>
-            <span data-i18n="showLabels">Показывать подписи</span>
-          </label>
-        </div>
-
-        <div class="row-4 hide-on-no-labels">
-          <div class="field">
-            <label data-i18n="labelD">Дни</label>
-            <input type="text" id="labelD" value="Days" />
-          </div>
-          <div class="field">
-            <label data-i18n="labelH">Часы</label>
-            <input type="text" id="labelH" value="Hours" />
-          </div>
-          <div class="field">
-            <label data-i18n="labelM">Мин.</label>
-            <input type="text" id="labelM" value="Mins" />
-          </div>
-          <div class="field">
-            <label data-i18n="labelS">Сек.</label>
-            <input type="text" id="labelS" value="Secs" />
-          </div>
-        </div>
-
-        <div class="field hide-on-no-labels">
-          <label data-i18n="labelColor">Цвет подписей</label>
-          <div class="color-row">
-            <input type="color" id="lbl" value="#8a8a8a" />
-            <input type="text" id="lblText" value="#8a8a8a" />
-          </div>
-        </div>
-
-        <div class="blocks-fold" style="display:flex;flex-direction:column;gap:20px">
-          <input type="checkbox" id="useBoxes" hidden />
-          <div class="field">
-            <label data-i18n="boxColor">Цвет блока</label>
-            <div class="color-row">
-              <input type="color" id="boxBg" value="#262626" />
-              <input type="text" id="boxBgText" value="#262626" />
-            </div>
-          </div>
-          <div class="row">
-            <div class="field">
-              <label data-i18n="boxRadius">Скругление</label>
-              <input type="number" id="boxRadius" min="0" max="40" value="10" />
-            </div>
-            <div class="field">
-              <label data-i18n="paddingX">Отступ X</label>
-              <input type="number" id="padX" min="0" max="80" value="16" />
-            </div>
-          </div>
-        </div>
-
+    <div class="footer-row" style="padding: 0px 16px 16px; text-align: center;">
+      <div class="footer" style="text-align: center;">
+        <span style="text-align: center;">GIFGAV 2026</span>
+        <div class="dot"></div>
+        <span style="text-align: center;" data-i18n="footTagline">Генератор GIF-таймера</span>
+        <div class="dot"></div>
+        <a class="tg-link" id="tgLink" href="#" target="_blank" rel="noopener">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2AABEE"/><path fill="#fff" d="M5.4 11.8l10.9-4.2c.5-.2 1 .1.8.9l-1.9 8.8c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.3-4.8c.2-.2 0-.3-.3-.1l-6.6 4.1-2.8-.9c-.6-.2-.6-.6.3-.9z"/></svg>
+          <span id="tgHandle">@telegram</span>
+        </a>
       </div>
-    </details>
-    </div>
-
-    <!-- 3. Шрифты -->
-    <div class="card">
-    <details class="panel-fold" id="foldFonts">
-      <summary><span data-i18n="fontsBlock">Шрифты</span></summary>
-      <div class="panel-body">
-
-        <div class="field">
-          <label data-i18n="font">Шрифт</label>
-          <select id="font">
-            <option value="Inter">Inter</option>
-            <option value="Manrope">Manrope</option>
-            <option value="Roboto">Roboto</option>
-            <option value="Roboto Mono" selected>Roboto Mono</option>
-            <option value="JetBrains Mono">JetBrains Mono</option>
-            <option value="Montserrat">Montserrat</option>
-            <option value="Oswald">Oswald</option>
-            <option value="Bebas Neue">Bebas Neue</option>
-            <option value="Playfair Display">Playfair Display</option>
-            <option value="Cormorant Garamond">Cormorant Garamond</option>
-            <option value="Arial">Arial</option>
-            <option value="Georgia">Georgia</option>
-            <option value="Times New Roman">Times New Roman</option>
-            <option value="Courier New">Courier New</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label data-i18n="fontWeight">Начертание</label>
-          <select id="bold">
-            <option value="400" data-i18n="weightR">Regular</option>
-            <option value="500" data-i18n="weightM">Medium</option>
-            <option value="700" selected data-i18n="weightB">Bold</option>
-          </select>
-        </div>
-
-        <div class="row pair-labels">
-          <div class="field">
-            <label data-i18n="digitSize">Размер цифр</label>
-            <input type="number" id="digitSize" min="20" max="180" value="72" />
-          </div>
-          <div class="field hide-on-no-labels">
-            <label data-i18n="labelSize">Размер подписей</label>
-            <input type="number" id="labelSize" min="8" max="40" value="13" />
-          </div>
-        </div>
-
-        <div class="font-stack">
-          <button type="button" class="btn-sec" id="loadSysFonts">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            <span data-i18n="localFonts">Системные шрифты</span>
-          </button>
-          <button type="button" class="btn-sec" id="loadFontFile">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span data-i18n="fontFile">Загрузить файл</span>
-          </button>
-          <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff,.woff2" style="display:none" />
-        </div>
-
+      <div class="footer-actions">
+        <a class="btn-support" id="supportLink" href="#" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
+          <span data-i18n="support">Поддержать автора</span>
+        </a>
+        <a class="btn-login-footer" href="app.html" style="text-align: center; text-decoration:none" data-i18n="login">Открыть</a>
       </div>
-    </details>
     </div>
-
   </div>
 
-  <!-- ============ PREVIEW & EXPORT ============ -->
-  <main style="display:flex;flex-direction:column;gap:16px">
-
-    <!-- Preview card -->
-    <div class="card preview-card">
-      <div class="preview-head">
-        <span class="preview-head-title" data-i18n="preview">Превью</span>
-      </div>
-      <div class="stage">
-        <canvas id="preview" width="600" height="160"></canvas>
-      </div>
-      <div class="actions">
-        <button class="btn primary" id="generate">
-          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
-          <span data-i18n="generate">Сгенерировать GIF</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- GIF result card (hidden until generation) -->
-    <div class="card result" id="result">
-      <div class="preview-head">
-        <span class="preview-head-title" data-i18n="gifReady">GIF готов</span>
-      </div>
-      <div class="gif-stage">
-        <img id="gifPreview" alt="" />
-      </div>
-      <div class="result-footer">
-        <button class="btn primary" id="downloadGif">
-          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
-          <span data-i18n="download">Скачать GIF</span>
-        </button>
-        <span class="meta-text" id="gifMeta"></span>
-      </div>
-    </div>
-
-  </main>
+  <!-- SVG symbols -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
+    <symbol id="gifgav-logo" viewBox="0 0 182.524 32">
+      <path d="M 69.493 7.387 C 70.708 7.387 71.888 7.558 73.034 7.901 C 74.203 8.245 75.257 8.727 76.197 9.346 C 77.136 9.964 77.904 10.675 78.5 11.477 L 76.093 13.987 C 75.406 13.322 74.695 12.772 73.962 12.337 C 73.252 11.901 72.518 11.569 71.761 11.34 C 71.005 11.111 70.249 10.996 69.493 10.996 C 68.256 10.996 67.109 11.213 66.055 11.649 C 65.024 12.084 64.107 12.692 63.305 13.471 C 62.526 14.25 61.919 15.167 61.483 16.221 C 61.048 17.252 60.83 18.386 60.83 19.624 C 60.83 20.815 61.059 21.95 61.517 23.027 C 61.976 24.081 62.606 25.01 63.408 25.812 C 64.233 26.614 65.173 27.245 66.227 27.703 C 67.304 28.161 68.439 28.39 69.63 28.39 C 70.524 28.39 71.372 28.264 72.174 28.012 C 72.976 27.737 73.686 27.359 74.305 26.878 C 74.924 26.397 75.406 25.847 75.749 25.228 C 76.093 24.586 76.265 23.91 76.265 23.199 L 76.265 22.993 L 69.425 22.993 L 69.425 19.315 L 80.081 19.315 C 80.127 19.567 80.161 19.819 80.184 20.071 C 80.207 20.3 80.218 20.53 80.218 20.759 C 80.241 20.965 80.252 21.171 80.252 21.377 C 80.252 22.958 79.977 24.403 79.427 25.709 C 78.877 26.992 78.109 28.103 77.124 29.043 C 76.162 29.982 75.028 30.716 73.722 31.244 C 72.438 31.748 71.04 32 69.527 32 C 67.785 32 66.158 31.69 64.645 31.072 C 63.133 30.43 61.804 29.547 60.658 28.425 C 59.513 27.302 58.618 25.995 57.977 24.505 C 57.358 22.993 57.048 21.365 57.048 19.624 C 57.048 17.905 57.358 16.301 57.977 14.812 C 58.618 13.322 59.501 12.027 60.624 10.927 C 61.77 9.804 63.099 8.933 64.612 8.314 C 66.124 7.695 67.752 7.387 69.493 7.387 Z" fill="currentColor" fill-rule="nonzero"></path>
+      <path d="M 128.145 7.387 C 129.36 7.387 130.54 7.558 131.686 7.901 C 132.854 8.245 133.909 8.727 134.849 9.346 C 135.788 9.964 136.556 10.675 137.152 11.477 L 134.745 13.987 C 134.058 13.322 133.347 12.772 132.614 12.337 C 131.904 11.901 131.171 11.569 130.414 11.34 C 129.658 11.11 128.901 10.996 128.145 10.996 C 126.908 10.996 125.762 11.213 124.708 11.649 C 123.676 12.084 122.76 12.692 121.957 13.471 C 121.178 14.25 120.571 15.167 120.135 16.221 C 119.7 17.252 119.482 18.386 119.482 19.624 C 119.482 20.815 119.712 21.95 120.17 23.027 C 120.629 24.081 121.259 25.01 122.061 25.812 C 122.886 26.614 123.826 27.245 124.88 27.703 C 125.957 28.161 127.091 28.39 128.282 28.39 C 129.176 28.39 130.025 28.264 130.827 28.012 C 131.629 27.737 132.339 27.359 132.958 26.878 C 133.577 26.397 134.058 25.846 134.401 25.228 C 134.745 24.586 134.917 23.91 134.917 23.199 L 134.917 22.993 L 128.076 22.993 L 128.076 19.315 L 138.733 19.315 C 138.779 19.567 138.814 19.819 138.837 20.071 C 138.859 20.3 138.87 20.53 138.87 20.759 C 138.893 20.965 138.905 21.171 138.905 21.377 C 138.905 22.958 138.63 24.403 138.08 25.709 C 137.53 26.992 136.762 28.103 135.777 29.043 C 134.814 29.982 133.68 30.716 132.374 31.244 C 131.09 31.748 129.692 32 128.18 32 C 126.438 32 124.811 31.69 123.298 31.072 C 121.786 30.43 120.456 29.548 119.31 28.425 C 118.164 27.302 117.27 25.995 116.629 24.505 C 116.01 22.993 115.701 21.365 115.701 19.624 C 115.701 17.905 116.01 16.301 116.629 14.812 C 117.27 13.322 118.153 12.027 119.276 10.927 C 120.421 9.804 121.751 8.933 123.264 8.314 C 124.776 7.695 126.403 7.387 128.145 7.387 Z" fill="currentColor" fill-rule="nonzero"></path>
+      <path d="M 16.401 3.798 C 20.554 -0.718 29.594 -1.327 34.392 2.619 C 36.117 4.032 36.747 6.393 39.263 6.598 C 41.991 6.821 44.74 7.621 47.429 8.097 C 47.732 11.488 46.796 14.599 44.47 17.172 C 41.962 20.104 37.996 20.331 34.368 20.838 C 30.181 21.423 28.595 24.155 27.519 27.63 L 27.063 29.168 C 26.808 30.001 26.529 30.829 26.249 31.656 L 16.638 31.656 C 16.776 31.362 16.921 31.071 17.073 30.785 C 17.877 29.276 18.725 27.583 19.598 26.127 C 21.219 23.423 23.828 21.02 26.817 19.791 C 28.397 19.148 30.063 18.605 31.743 18.277 C 35.129 17.614 39.481 17.918 42.18 15.554 C 43.008 14.829 43.283 14.073 43.799 13.19 C 42.074 12.131 41.852 11.752 41.02 10.001 C 39.558 9.437 36.742 9.209 35.687 8.611 C 34.894 8.162 33.676 5.439 32.31 4.646 C 29.923 3.26 27.619 3.007 24.935 3.049 C 24.952 5.64 25.072 8.206 25.034 10.813 C 24.99 13.83 25.272 17.14 22.906 19.523 C 20.191 22.182 15.239 22.152 12.463 19.592 C 11.542 18.742 10.893 17.217 10.63 16.048 C 9.188 17.732 1.556 27.575 0 29.488 L 0 25.145 C 5.075 17.916 10.411 10.347 16.401 3.798 Z M 17.312 9.892 C 17.309 10.81 16.944 11.689 16.296 12.338 C 15.647 12.986 14.767 13.352 13.85 13.355 L 13.85 14.344 C 14.767 14.347 15.647 14.712 16.296 15.36 C 16.944 16.009 17.31 16.889 17.312 17.807 L 18.301 17.807 C 18.304 16.889 18.67 16.01 19.318 15.361 C 19.967 14.713 20.846 14.347 21.764 14.344 L 21.764 13.355 C 20.846 13.352 19.966 12.986 19.317 12.338 C 18.669 11.689 18.304 10.81 18.301 9.892 L 17.312 9.892 Z" fill="currentColor" fill-rule="evenodd"></path>
+      <path d="M 93.964 11.03 L 90.08 11.03 L 90.08 28.218 L 93.964 28.218 L 93.964 31.656 L 82.482 31.656 L 82.482 28.218 L 86.366 28.218 L 86.366 11.03 L 82.482 11.03 L 82.482 7.592 L 93.964 7.592 L 93.964 11.03 Z" fill="currentColor" fill-rule="nonzero"></path>
+      <path d="M 114.024 11.168 L 102.13 11.168 L 102.13 17.836 L 112.477 17.836 L 112.477 21.412 L 102.13 21.412 L 102.13 31.656 L 98.417 31.656 L 98.417 7.592 L 114.024 7.592 L 114.024 11.168 Z" fill="currentColor" fill-rule="nonzero"></path>
+      <path d="M 161.864 31.656 L 157.911 31.656 L 155.642 25.674 L 145.576 25.674 L 143.301 31.656 L 139.519 31.656 L 148.835 7.592 L 152.617 7.592 L 161.864 31.656 Z M 150.519 12.061 C 150.336 12.657 150.13 13.287 149.901 13.952 C 149.695 14.616 149.488 15.247 149.282 15.843 C 149.075 16.415 148.904 16.897 148.767 17.287 L 146.936 22.1 L 154.287 22.1 L 152.41 17.149 C 152.341 16.988 152.203 16.599 151.997 15.981 C 151.814 15.362 151.596 14.674 151.344 13.918 C 151.092 13.162 150.864 12.473 150.657 11.855 C 150.647 11.821 150.635 11.788 150.624 11.756 C 150.59 11.855 150.555 11.956 150.519 12.061 Z" fill="currentColor" fill-rule="evenodd"></path>
+      <path d="M 169.564 22.202 C 169.839 22.913 170.08 23.555 170.286 24.128 C 170.515 24.7 170.71 25.228 170.87 25.709 C 171.011 26.11 171.141 26.493 171.264 26.859 C 171.293 26.762 171.322 26.665 171.351 26.568 C 171.535 25.972 171.742 25.319 171.971 24.609 C 172.223 23.898 172.521 23.096 172.864 22.202 L 178.192 7.592 L 182.524 7.592 L 172.83 31.656 L 169.22 31.656 L 159.594 7.592 L 163.823 7.592 L 169.564 22.202 Z" fill="currentColor" fill-rule="nonzero"></path>
+      <path d="M 30.803 6.691 C 31.686 6.691 32.402 7.38 32.403 8.229 C 32.403 9.079 31.686 9.768 30.803 9.768 C 29.92 9.768 29.202 9.079 29.202 8.229 C 29.203 7.379 29.92 6.691 30.803 6.691 Z" fill="currentColor" fill-rule="nonzero"></path>
+    </symbol>
+    <symbol id="gifgav-logo-big" viewBox="0 0 1408 246">
+      <path d="M 536.074 56.784 C 545.443 56.784 554.548 58.1 563.386 60.742 C 572.402 63.385 580.537 67.088 587.785 71.845 C 595.032 76.602 600.956 82.063 605.551 88.228 L 586.988 107.523 C 581.685 102.414 576.204 98.185 570.548 94.838 C 565.068 91.491 559.406 88.935 553.572 87.174 C 547.739 85.412 541.907 84.53 536.074 84.53 C 526.527 84.53 517.683 86.203 509.551 89.55 C 501.597 92.897 494.528 97.568 488.342 103.557 C 482.331 109.547 477.646 116.596 474.287 124.701 C 470.928 132.627 469.249 141.345 469.249 150.857 C 469.249 160.018 471.012 168.742 474.547 177.021 C 478.083 185.126 482.944 192.266 489.132 198.432 C 495.496 204.598 502.745 209.443 510.877 212.966 C 519.186 216.49 527.939 218.247 537.132 218.247 C 544.026 218.247 550.567 217.28 556.754 215.343 C 562.94 213.229 568.421 210.322 573.194 206.624 C 577.966 202.925 581.683 198.695 584.335 193.939 C 586.987 189.006 588.314 183.805 588.314 178.343 L 588.314 176.761 L 535.544 176.761 L 535.544 148.481 L 617.751 148.481 C 618.104 150.418 618.364 152.358 618.541 154.296 C 618.718 156.058 618.809 157.822 618.809 159.584 C 618.986 161.168 619.07 162.752 619.07 164.337 C 619.07 176.493 616.949 187.595 612.706 197.638 C 608.463 207.503 602.54 216.044 594.939 223.267 C 587.515 230.49 578.768 236.133 568.692 240.185 C 558.792 244.061 548.003 246 536.334 246 C 522.899 246 510.345 243.62 498.678 238.863 C 487.012 233.93 476.761 227.146 467.922 218.514 C 459.083 209.881 452.185 199.836 447.235 188.384 C 442.462 176.757 440.073 164.246 440.073 150.857 C 440.074 137.646 442.462 125.315 447.235 113.865 C 452.185 102.414 458.992 92.459 467.654 84.003 C 476.493 75.37 486.749 68.67 498.417 63.913 C 510.085 59.157 522.639 56.784 536.074 56.784 Z" fill-rule="nonzero"></path>
+      <path d="M 988.518 56.784 C 997.886 56.784 1006.992 58.1 1015.83 60.742 C 1024.846 63.385 1032.981 67.088 1040.229 71.845 C 1047.477 76.602 1053.399 82.062 1057.995 88.228 L 1039.432 107.523 C 1034.128 102.414 1028.649 98.185 1022.992 94.838 C 1017.512 91.491 1011.856 88.935 1006.023 87.174 C 1000.189 85.412 994.352 84.53 988.518 84.53 C 978.972 84.53 970.134 86.203 962.002 89.55 C 954.047 92.898 946.973 97.567 940.786 103.557 C 934.775 109.547 930.09 116.596 926.731 124.701 C 923.373 132.627 921.693 141.346 921.693 150.857 C 921.693 160.018 923.463 168.741 926.999 177.021 C 930.535 185.126 935.395 192.266 941.583 198.432 C 947.947 204.597 955.198 209.443 963.329 212.966 C 971.636 216.489 980.385 218.246 989.576 218.247 C 996.471 218.247 1003.018 217.281 1009.205 215.343 C 1015.392 213.229 1020.872 210.323 1025.645 206.624 C 1030.417 202.925 1034.127 198.695 1036.779 193.939 C 1039.431 189.006 1040.758 183.805 1040.758 178.343 L 1040.758 176.761 L 987.988 176.761 L 987.988 148.481 L 1070.195 148.481 C 1070.548 150.419 1070.815 152.358 1070.992 154.296 C 1071.169 156.058 1071.253 157.822 1071.253 159.584 C 1071.43 161.168 1071.521 162.752 1071.521 164.337 C 1071.521 176.493 1069.4 187.595 1065.157 197.638 C 1060.915 207.502 1054.991 216.044 1047.391 223.267 C 1039.966 230.49 1031.213 236.133 1021.136 240.185 C 1011.237 244.061 1000.453 246 988.786 246 C 975.351 246 962.797 243.619 951.129 238.863 C 939.461 233.93 929.206 227.147 920.366 218.514 C 911.527 209.881 904.629 199.836 899.679 188.384 C 894.906 176.757 892.525 164.245 892.525 150.857 C 892.525 137.646 894.907 125.315 899.679 113.865 C 904.628 102.415 911.437 92.459 920.098 84.003 C 928.937 75.37 939.193 68.67 950.861 63.913 C 962.529 59.157 975.082 56.784 988.518 56.784 Z" fill-rule="nonzero"></path>
+      <path d="M 126.518 29.194 C 158.551 -5.521 228.291 -10.198 265.302 20.133 C 278.609 30.995 283.47 49.146 302.876 50.724 C 323.922 52.435 345.13 58.583 365.871 62.242 C 368.208 88.312 360.983 112.231 343.044 132.008 C 323.7 154.548 293.103 156.294 265.116 160.192 C 232.82 164.692 220.584 185.692 212.286 212.402 L 208.769 224.232 C 206.796 230.635 204.648 236.996 202.486 243.356 L 128.343 243.356 C 129.413 241.097 130.527 238.858 131.704 236.657 C 137.908 225.06 144.446 212.042 151.177 200.853 C 163.685 180.066 183.811 161.593 206.868 152.142 C 219.053 147.197 231.908 143.023 244.868 140.504 C 270.989 135.404 304.559 137.744 325.382 119.569 C 331.766 113.995 333.888 108.187 337.865 101.396 C 324.562 93.258 322.847 90.344 316.432 76.88 C 305.154 72.546 283.426 70.791 275.288 66.201 C 269.174 62.745 259.778 41.812 249.242 35.714 C 230.825 25.059 213.053 23.119 192.351 23.438 C 192.481 43.356 193.406 63.081 193.111 83.126 C 192.771 106.32 194.947 131.764 176.701 150.085 C 155.758 170.526 117.551 170.296 96.142 150.612 C 89.039 144.079 84.032 132.356 81.998 123.371 C 70.873 136.316 12.004 211.985 0 226.691 L 0 193.3 C 39.146 137.727 80.307 79.541 126.518 29.194 Z M 133.545 76.049 C 133.526 83.1 130.708 89.858 125.705 94.845 C 120.7 99.833 113.914 102.647 106.836 102.666 L 106.836 110.271 C 113.914 110.289 120.7 113.096 125.705 118.083 C 130.71 123.071 133.527 129.834 133.545 136.888 L 141.176 136.888 C 141.198 129.835 144.02 123.078 149.024 118.091 C 154.028 113.104 160.808 110.292 167.885 110.271 L 167.885 102.666 C 160.807 102.647 154.021 99.833 149.016 94.845 C 144.014 89.858 141.195 83.1 141.176 76.049 L 133.545 76.049 Z" fill-rule="evenodd"></path>
+      <path d="M 724.84 84.79 L 694.882 84.79 L 694.882 216.925 L 724.84 216.925 L 724.84 243.356 L 636.27 243.356 L 636.27 216.925 L 666.235 216.925 L 666.235 84.79 L 636.27 84.79 L 636.27 58.366 L 724.84 58.366 L 724.84 84.79 Z" fill-rule="nonzero"></path>
+      <path d="M 879.587 85.852 L 787.835 85.852 L 787.835 137.118 L 867.656 137.118 L 867.656 164.604 L 787.835 164.604 L 787.835 243.356 L 759.195 243.356 L 759.195 58.366 L 879.587 58.366 L 879.587 85.852 Z" fill-rule="nonzero"></path>
+      <path d="M 1248.625 243.356 L 1218.13 243.356 L 1200.632 197.37 L 1122.979 197.37 L 1105.429 243.356 L 1076.254 243.356 L 1148.123 58.366 L 1177.292 58.366 L 1248.625 243.356 Z M 1161.113 92.721 C 1159.699 97.302 1158.111 102.147 1156.343 107.255 C 1154.752 112.364 1153.157 117.209 1151.566 121.789 C 1149.975 126.194 1148.655 129.897 1147.594 132.892 L 1133.472 169.892 L 1190.177 169.892 L 1175.697 131.83 C 1175.166 130.595 1174.104 127.602 1172.515 122.851 C 1171.101 118.095 1169.421 112.808 1167.477 106.995 C 1165.532 101.181 1163.77 95.889 1162.178 91.132 C 1162.095 90.874 1162.005 90.623 1161.925 90.375 C 1161.661 91.132 1161.393 91.915 1161.113 92.721 Z" fill-rule="evenodd"></path>
+      <path d="M 1308.027 170.679 C 1310.149 176.14 1312.003 181.076 1313.594 185.48 C 1315.362 189.885 1316.865 193.938 1318.103 197.638 C 1319.184 200.717 1320.189 203.665 1321.136 206.475 C 1321.362 205.737 1321.583 204.988 1321.814 204.24 C 1323.228 199.66 1324.823 194.639 1326.591 189.179 C 1328.536 183.718 1330.833 177.549 1333.484 170.679 L 1374.584 58.366 L 1408 58.366 L 1333.216 243.356 L 1305.374 243.356 L 1231.12 58.366 L 1263.738 58.366 L 1308.027 170.679 Z" fill-rule="nonzero"></path>
+      <path d="M 237.617 51.437 C 244.428 51.438 249.954 56.731 249.958 63.26 C 249.957 69.792 244.431 75.089 237.617 75.091 C 230.801 75.091 225.268 69.793 225.268 63.26 C 225.272 56.73 230.803 51.437 237.617 51.437 Z" fill-rule="nonzero"></path>
+    </symbol>
+  </svg>
 </div>
-
-<div class="overlay" id="overlay">
-  <div class="card">
-    <h3><span class="spin"></span><span id="overlayText" data-i18n="encoding">Кодируем GIF…</span></h3>
-    <div class="status">
-      <div class="progress"><div id="overlayProg"></div></div>
-    </div>
-  </div>
-</div>
-
-<!-- gif.js -->
-<script src="https://cdn.jsdelivr.net/npm/gif.js.optimized@1.0.1/dist/gif.js"></script>
 
 <script>
-// ====================================================================
-// Supabase init + Auth gate
-// ====================================================================
-const SUPABASE_URL = 'https://lvrlwqufgzhimdkfazln.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable__5QCtFKiCzF56J_8emUpEA_TR24G47Y';
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-(async () => {
-  // Block app rendering until session check completes
-  const { data: { session } } = await sb.auth.getSession();
-  if (!session) {
-    window.location.replace('login.html');
-    return;
-  }
-  document.body.classList.add('authed');
-  // Continue with main app
-  initApp();
-})();
-
-function initApp() {
-  // ====================================================================
-  // i18n
-  // ====================================================================
-  const DICT = {
+  // ===== Landing i18n (RU / EN) =====
+  // ===== Контакты автора: поменять здесь =====
+  var CONTACTS = {
+    telegram: 'aidarmagic',               // ник без @
+    boosty: 'aidarmagic'                  // ник на Boosty: кнопка ведёт на boosty.to/<ник>/donate
+  };
+  (function () {
+    var tg = document.getElementById('tgLink'), sp = document.getElementById('supportLink');
+    if (tg) { tg.href = 'https://t.me/' + CONTACTS.telegram; document.getElementById('tgHandle').textContent = '@' + CONTACTS.telegram; }
+    if (sp && CONTACTS.boosty) sp.href = 'https://boosty.to/' + CONTACTS.boosty + '/donate';
+  })();
+  var LDICT = {
     ru: {
-      brand: "Countdown Timer",
-      brandSub: "· GIF генератор",
-      settings: "Настройки",
-      timerMode: "Режим таймера",
-      modeDate: "До даты",
-      modeDuration: "Длительность",
-      targetDate: "Дата и время окончания",
-      duration: "Длительность",
-      unitDays: "Дни", unitHours: "Часы", unitMinutes: "Минуты", unitSeconds: "Секунды",
-      loopGif: "Зациклить GIF (бесконечный повтор)",
-      days: "ДНИ", hours: "ЧАСЫ", minutes: "МИН", seconds: "СЕК",
-      width: "Ширина, px", height: "Высота, px",
-      segments: "Сегменты",
-      segDHMS: "Д : Ч : М : С", segHMS: "Ч : М : С", segMS: "М : С",
-      separator: "Разделитель",
-      sepColon: "«:» двоеточие", sepSpace: "пробел", sepNone: "нет",
-      gifLength: "Длительность GIF, сек",
-      fps: "Кадров в секунду",
-      transparentBg: "Прозрачный фон GIF",
-      styles: "Стили",
-      style: "Стиль",
-      styleText: "Текст",
-      styleBoxes: "Текст в блоке",
-      styleFlip: "Переворачивающий",
-      bgColor: "Цвет фона", fgColor: "Цвет цифр", labelColor: "Цвет подписей",
-      showLabels: "Показывать подписи (дни/часы/мин/сек)",
-      fontAndLabels: "Шрифты и подписи", fontsBlock: "Шрифты",
-      font: "Шрифт", digitSize: "Размер цифр", labelSize: "Размер подписей",
-      localFonts: "Системные шрифты", fontFile: "Загрузить файл",
-      fontWeight: "Начертание",
-      weightR: "Regular", weightM: "Medium", weightB: "Bold",
-      labelD: "Дни", labelH: "Часы", labelM: "Мин.", labelS: "Сек.",
-      blocks: "Блоки",
-      useBoxes: "Цифры в блоках",
-      boxColor: "Цвет блока", boxRadius: "Скругление",
-      paddingX: "Отступ X", gap: "Отступ между значениями, px",
-      preview: "Превью",
-      generate: "Сгенерировать GIF",
-      download: "Скачать GIF",
-      downloadPng: "PNG-кадр",
-      ready: "Готово к генерации",
-      encoding: "Кодируем GIF…",
-      preparing: "Кадр %1 из %2",
-      done: "Готово!",
-      gifReady: "GIF готов",
-      gifMeta: "%1 × %2 · %3 кадров · %4 KB",
-      howWorks: "Как это работает",
-      howText: "Таймер рисуется на canvas, каждый кадр сохраняется и собирается в анимированный GIF прямо в браузере. Для прозрачного фона включите переключатель «Прозрачный фон GIF» — удобно для тёмных и цветных email-шаблонов. Чтобы вставить таймер в письмо, загрузите файл на ваш хостинг (S3, Cloudinary, CDN) и используйте <code>&lt;img src=&quot;…&quot;&gt;</code>. Анимированный GIF поддерживают большинство почтовых клиентов; Outlook 2007+ показывает первый кадр."
+      bwTitle: 'gifgav — генератор gif-таймеров',
+      login:'Открыть',
+      support:'Поддержать автора',
+      heroTitle:'Сгенерируй бесплатно свой <span class="nw">GIF-таймер</span><br>для&nbsp;писем, сайтов и&nbsp;прочее',
+      tryBtn:'Попробовать',
+      card1Title:'No-code сервис', card1Desc:'Настройте и кастомизируйте GIF-таймер за 1 минуту под свою задачу',
+      card2Title:'17 языков', card2Desc:'Сервис локализует GIF-таймеры сразу под выбранные языки',
+      card3Title:'Брендинг', card3Desc:'Цвета, шрифты, стили и анимации настраиваются в одном месте',
+      featHeading:'Что умеет GIFGAV',
+      grpSettings:'Настройки', grpStyles:'Стили', grpExport:'Экспорт', grpSecurity:'Безопасность',
+      f1:'Настройка таймера по точной дате или ручной длительности.',
+      f3:'Управление FPS (кадрами в секунду) и общей длительностью GIF.',
+      f4:'Отображение любых комбинаций (Дни : Часы : Минуты : Секунды).',
+      f5:'Настройка символов и знаков между блоками времени.',
+      f6:'Настройка зацикливания: бесконечная анимация или проигрывание ровно один раз.',
+      f7:'Выбор визуальных стилей.',
+      f8:'Выбор эффектов смены цифр.',
+      f9:'Поддержка прозрачного фона или заливки в любые цвета бренда.',
+      f10:'Раздельная настройка цветов для цифр и текстовых подписей.',
+      f11:'Выбор нескольких языков для подписей.',
+      f12:'Доступ к шрифтам, установленным на компьютере.',
+      f13:'Рендеринг в честном качестве 1х, 2х и 3х без потери четкости и апскейла.',
+      f14:'Автоматическая сборка таймеров на разных языках в один готовый ZIP-архив.',
+      f15:'100% локально: GIF рендерится прямо в вашем браузере — без серверов, аккаунтов и трекинга.',
+      footTagline:'Генератор GIF-таймера',
     },
     en: {
-      brand: "Countdown Timer",
-      brandSub: "· GIF generator",
-      settings: "Settings",
-      timerMode: "Timer mode",
-      modeDate: "To date",
-      modeDuration: "Duration",
-      targetDate: "Target date & time",
-      duration: "Duration",
-      unitDays: "Days", unitHours: "Hours", unitMinutes: "Minutes", unitSeconds: "Seconds",
-      loopGif: "Loop GIF (infinite repeat)",
-      days: "DAYS", hours: "HOURS", minutes: "MIN", seconds: "SEC",
-      width: "Width, px", height: "Height, px",
-      segments: "Segments",
-      segDHMS: "D : H : M : S", segHMS: "H : M : S", segMS: "M : S",
-      separator: "Separator",
-      sepColon: "“:” colon", sepSpace: "space", sepNone: "none",
-      gifLength: "GIF length, sec",
-      fps: "Frames per second",
-      transparentBg: "Transparent GIF background",
-      styles: "Styles",
-      style: "Style",
-      styleText: "Text",
-      styleBoxes: "Text in block",
-      styleFlip: "Flip card",
-      bgColor: "Background color", fgColor: "Digit color", labelColor: "Label color",
-      showLabels: "Show labels (days/hours/min/sec)",
-      fontAndLabels: "Fonts & labels", fontsBlock: "Fonts",
-      font: "Font", digitSize: "Digit size", labelSize: "Label size",
-      localFonts: "System fonts", fontFile: "Upload file",
-      fontWeight: "Weight",
-      weightR: "Regular", weightM: "Medium", weightB: "Bold",
-      labelD: "Days", labelH: "Hours", labelM: "Mins", labelS: "Secs",
-      blocks: "Blocks",
-      useBoxes: "Digits in blocks",
-      boxColor: "Block color", boxRadius: "Corner radius",
-      paddingX: "Padding X", gap: "Spacing between values, px",
-      preview: "Preview",
-      generate: "Generate GIF",
-      download: "Download GIF",
-      downloadPng: "PNG frame",
-      ready: "Ready to generate",
-      encoding: "Encoding GIF…",
-      preparing: "Frame %1 of %2",
-      done: "Done!",
-      gifReady: "GIF ready",
-      gifMeta: "%1 × %2 · %3 frames · %4 KB",
-      howWorks: "How it works",
-      howText: "The timer renders to canvas and each frame is encoded into an animated GIF entirely in your browser. Enable “Transparent GIF background” for dark or colored email templates. To embed the timer in an email, upload the file to your hosting (S3, Cloudinary, CDN) and use <code>&lt;img src=&quot;…&quot;&gt;</code>. Most email clients support animated GIF; Outlook 2007+ shows the first frame."
+      bwTitle: 'gifgav — countdown gif generator',
+      login:'Open app',
+      support:'Support the author',
+      heroTitle:'Generate your <span class="nw">GIF timer</span> for&nbsp;free<br>for&nbsp;emails, sites and&nbsp;more',
+      tryBtn:'Try it',
+      card1Title:'No-code service', card1Desc:'Set up and customize a GIF timer in a minute for your needs',
+      card2Title:'17 languages', card2Desc:'The service localizes GIF timers for the languages you pick',
+      card3Title:'Branding', card3Desc:'Colors, fonts, styles and animations — all in one place',
+      featHeading:'What GIFGAV can do',
+      grpSettings:'Settings', grpStyles:'Styles', grpExport:'Export', grpSecurity:'Security',
+      f1:'Set the timer by an exact date or a manual duration.',
+      f3:'Control FPS and the total GIF length.',
+      f4:'Any combination of Days : Hours : Minutes : Seconds.',
+      f5:'Custom symbols and separators between time blocks.',
+      f6:'Looping control: infinite animation or play exactly once.',
+      f7:'Choice of visual styles.',
+      f8:'Choice of digit-change effects.',
+      f9:'Transparent background or fill with any brand color.',
+      f10:'Separate colors for digits and text labels.',
+      f11:'Pick multiple languages for the labels.',
+      f12:'Access fonts installed on your computer.',
+      f13:'True 1×, 2× and 3× rendering with no quality loss or upscaling.',
+      f14:'Auto-bundle timers in different languages into one ready ZIP archive.',
+      f15:'100% local: GIFs render right in your browser — no servers, no accounts, no tracking.',
+      footTagline:'GIF timer generator',
     }
   };
-
-  function detectLang() {
-    const saved = localStorage.getItem('ctg.lang');
-    if (saved === 'ru' || saved === 'en') return saved;
-    const nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
-    return nav.startsWith('ru') ? 'ru' : 'en';
-  }
-  let LANG = detectLang();
-
-  function applyLang(){
+  var LANG = (function(){ var s = localStorage.getItem('ctg.lang'); if (s==='ru'||s==='en') return s; return (navigator.language||'en').toLowerCase().startsWith('ru') ? 'ru' : 'en'; })();
+  function L(k){ return (LDICT[LANG] || LDICT.ru)[k] != null ? (LDICT[LANG] || LDICT.ru)[k] : k; }
+  function applyLandingLang(){
     document.documentElement.lang = LANG;
-    // Force browser date/time pickers to use the correct locale
-    [$('targetDate'), $('targetTime')].forEach(el => { if (el) el.lang = LANG; });
-    document.querySelectorAll('[data-i18n]').forEach(n => {
-      const key = n.getAttribute('data-i18n');
-      const v = DICT[LANG][key];
-      if (v !== undefined) n.innerHTML = v;
+    document.querySelectorAll('[data-i18n]').forEach(function(n){
+      var v = (LDICT[LANG] || {})[n.getAttribute('data-i18n')];
+      if (v != null) n.innerHTML = v;
     });
-    document.querySelectorAll('.lang button').forEach(b => {
+    document.querySelectorAll('#langSwitch button').forEach(function(b){
       b.classList.toggle('active', b.dataset.lang === LANG);
     });
-    // Update labels initial values (per-segment names) if user hasn't customized them
-    const dl = (k, v) => { const el = document.getElementById(k); if (el && !el.dataset.touched) el.value = v; };
-    if (LANG === 'ru') { dl('labelD','Дни'); dl('labelH','Часы'); dl('labelM','Мин'); dl('labelS','Сек'); }
-    else               { dl('labelD','Days'); dl('labelH','Hours'); dl('labelM','Mins'); dl('labelS','Secs'); }
-    render();
   }
-  document.querySelectorAll('.lang button').forEach(b => {
-    b.addEventListener('click', () => { LANG = b.dataset.lang; localStorage.setItem('ctg.lang', LANG); applyLang(); });
+  document.querySelectorAll('#langSwitch button').forEach(function(b){
+    b.addEventListener('click', function(){ LANG = b.dataset.lang; localStorage.setItem('ctg.lang', LANG); applyLandingLang(); });
   });
-  ['labelD','labelH','labelM','labelS'].forEach(id => {
-    const el = document.getElementById(id);
-    el.addEventListener('input', () => { el.dataset.touched = '1'; });
-  });
-
-  // ====================================================================
-  // Elements
-  // ====================================================================
-  const $ = id => document.getElementById(id);
-  const canvas = $('preview');
-  const ctx = canvas.getContext('2d');
-
-  const els = {
-    targetDate: $('targetDate'), targetTime: $('targetTime'),
-    durValue: $('durValue'), durUnit: $('durUnit'),
-    gifDuration: $('gifDuration'), fps: $('fps'),
-    loopGif: $('loopGif'),
-    units: $('units'), separator: $('separator'),
-    transparentBg: $('transparentBg'),
-    bg: $('bg'), bgText: $('bgText'),
-    fg: $('fg'), fgText: $('fgText'),
-    lbl: $('lbl'), lblText: $('lblText'),
-    font: $('font'), digitSize: $('digitSize'), labelSize: $('labelSize'),
-    bold: $('bold'), showLabels: $('showLabels'),
-    labelD: $('labelD'), labelH: $('labelH'), labelM: $('labelM'), labelS: $('labelS'),
-    style: $('style'),
-    useBoxes: $('useBoxes'), boxRadius: $('boxRadius'),
-    boxBg: $('boxBg'), boxBgText: $('boxBgText'),
-    padX: $('padX'), gap: $('gap'),
-    overlay: $('overlay'), overlayText: $('overlayText'), overlayProg: $('overlayProg'),
-    generate: $('generate'),
-    result: $('result'), gifPreview: $('gifPreview'), gifMeta: $('gifMeta'), downloadGif: $('downloadGif'),
-    bgRow: $('bgRow'),
-    modeSeg: $('modeSeg')
-  };
-
-  // ====================================================================
-  // Style selector (text / boxes / flip)
-  // ====================================================================
-  function syncStyle() {
-    const v = els.style.value;
-    els.useBoxes.checked = (v !== 'text');
-    document.body.dataset.style = v;
-  }
-  // Auto-pick a sensible FPS for the chosen style. Flip needs sub-second resolution
-  // for smooth animation; static styles only step once per second.
-  function autoFpsForStyle() {
-    els.fps.value = (els.style.value === 'flip') ? '12' : '2';
-  }
-  els.style.addEventListener('change', () => { syncStyle(); autoFpsForStyle(); render(); });
-  syncStyle();
-
-  // ====================================================================
-  // Defaults / Mode
-  // ====================================================================
-  function defaultTarget() {
-    const d = new Date(Date.now() + 2*86400_000 + 3*3600_000 + 25*60_000);
-    const p = n => String(n).padStart(2,'0');
-    return {
-      date: `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`,
-      time: `${p(d.getHours())}:${p(d.getMinutes())}`
-    };
-  }
-  const defDT = defaultTarget();
-  els.targetDate.value = defDT.date;
-  els.targetTime.value = defDT.time;
-
-  let MODE = 'duration';
-  document.body.dataset.mode = MODE;
-  document.querySelectorAll('#modeSeg button').forEach(b => {
-    b.addEventListener('click', () => {
-      MODE = b.dataset.mode;
-      document.body.dataset.mode = MODE;
-      document.querySelectorAll('#modeSeg button').forEach(x => x.classList.toggle('active', x === b));
-      resetPreviewEpoch();
-      render();
-    });
-  });
-
-  // Dynamic max for duration value based on selected unit
-  const UNIT_MAX = { d: 365, h: 23, m: 59, s: 59 };
-  const UNIT_DEFAULT = { d: 2, h: 12, m: 30, s: 30 };
-  function syncDurationLimits(resetValue) {
-    const u = els.durUnit.value;
-    const max = UNIT_MAX[u] || 9999;
-    els.durValue.max = max;
-    if (resetValue) {
-      els.durValue.value = UNIT_DEFAULT[u] || 1;
-    } else {
-      let v = +els.durValue.value || 1;
-      if (v > max) v = max;
-      if (v < 1)   v = 1;
-      els.durValue.value = v;
-    }
-  }
-  els.durUnit.addEventListener('change', () => { resetPreviewEpoch(); syncDurationLimits(true); });
-  els.durValue.addEventListener('input',  () => { resetPreviewEpoch(); render(); });
-  els.durValue.addEventListener('blur',   () => { resetPreviewEpoch(); syncDurationLimits(false); });
-  syncDurationLimits(false);
-
-  // ====================================================================
-  // Color sync + transparent toggle
-  // ====================================================================
-  const pairs = [['bg','bgText'],['fg','fgText'],['lbl','lblText'],['boxBg','boxBgText']];
-  pairs.forEach(([c,t]) => {
-    els[c].addEventListener('input', () => {
-      els[c].dataset.touched = '1';
-      els[t].value = els[c].value.toUpperCase();
-      render();
-    });
-    els[t].addEventListener('input', () => {
-      const v = els[t].value.trim();
-      if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v)) {
-        els[c].dataset.touched = '1';
-        els[c].value = v.length===4 ? '#'+v.slice(1).split('').map(x=>x+x).join('') : v;
-        render();
-      }
-    });
-  });
-  function syncVisibility() {
-    document.body.dataset.transparent = els.transparentBg.checked ? 'on' : 'off';
-    document.body.dataset.labels      = els.showLabels.checked    ? 'on' : 'off';
-  }
-  // Bind a range slider to a number input (two-way sync)
-  function bindSlider(rangeEl, numEl) {
-    numEl.addEventListener('input',   () => { rangeEl.value = numEl.value; });
-    rangeEl.addEventListener('input', () => { numEl.value   = rangeEl.value; });
-  }
-  bindSlider($('gapRange'), els.gap);
-
-  els.transparentBg.addEventListener('change', () => { syncVisibility(); render(); });
-  els.showLabels.addEventListener('change',    () => { syncVisibility(); render(); });
-  syncVisibility();
-
-  // ====================================================================
-  // Theme toggle (system / light / dark)
-  // ====================================================================
-  const THEME_KEY = 'ctg.theme';
-  let themePref = localStorage.getItem(THEME_KEY) || 'system';
-
-  function syncThemeColors() {
-    const isDark = document.documentElement.dataset.theme === 'dark';
-    if (els.fg.dataset.touched !== '1') {
-      els.fg.value      = isDark ? '#ffffff' : '#111111';
-      els.fgText.value  = els.fg.value.toUpperCase();
-    }
-    if (els.lbl.dataset.touched !== '1') {
-      els.lbl.value     = isDark ? '#8a8a8a' : '#555555';
-      els.lblText.value = els.lbl.value.toUpperCase();
-    }
-    if (els.boxBg.dataset.touched !== '1') {
-      // Block bg contrasts with digit color: dark block in dark theme, light block in light theme
-      els.boxBg.value     = isDark ? '#1f1f1f' : '#ffffff';
-      els.boxBgText.value = els.boxBg.value.toUpperCase();
-    }
-    if (els.bg.dataset.touched !== '1') {
-      els.bg.value      = isDark ? '#171717' : '#ffffff';
-      els.bgText.value  = els.bg.value.toUpperCase();
-    }
-    render();
-  }
-  function resolveTheme() {
-    const effective = themePref === 'system'
-      ? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
-      : themePref;
-    document.documentElement.dataset.theme = effective;
-    syncThemeColors();
-  }
-  function setTheme(pref) {
-    themePref = pref;
-    localStorage.setItem(THEME_KEY, pref);
-    resolveTheme();
-    document.querySelectorAll('.theme-btns button').forEach(b =>
-      b.classList.toggle('active', b.dataset.theme === pref));
-  }
-
-  window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { resolveTheme(); render(); });
-  document.querySelectorAll('.theme-btns button').forEach(b => {
-    b.addEventListener('click', () => setTheme(b.dataset.theme));
-    b.classList.toggle('active', b.dataset.theme === themePref);
-  });
-
-  // ====================================================================
-  // Re-render on any change
-  // ====================================================================
-  document.querySelectorAll('input, select').forEach(el => {
-    el.addEventListener('input', render);
-    el.addEventListener('change', render);
-  });
-
-  // ====================================================================
-  // Time math
-  // ====================================================================
-  function getRemainingFromMs(targetMs, nowMs) {
-    let diff = Math.max(0, Math.floor((targetMs - nowMs) / 1000));
-    return secondsToParts(diff);
-  }
-  function secondsToParts(total) {
-    let diff = Math.max(0, total|0);
-    const d = Math.floor(diff / 86400); diff -= d*86400;
-    const h = Math.floor(diff / 3600);  diff -= h*3600;
-    const m = Math.floor(diff / 60);    diff -= m*60;
-    const s = diff;
-    return { d, h, m, s };
-  }
-  function durationSeconds() {
-    const v = +els.durValue.value || 0;
-    const u = els.durUnit.value;
-    if (u === 'd') return v * 86400;
-    if (u === 'h') return v * 3600;
-    if (u === 'm') return v * 60;
-    return v;
-  }
-  function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-  function pad(n, w=2){ return String(n).padStart(w,'0'); }
-
-  function unitsList(mode) {
-    if (mode === 'hms') return ['h','m','s'];
-    if (mode === 'ms')  return ['m','s'];
-    return ['d','h','m','s'];
-  }
-  function labelFor(key){
-    return { d: els.labelD.value, h: els.labelH.value, m: els.labelM.value, s: els.labelS.value }[key];
-  }
-  function valueFor(rem, key, mode){
-    if (key === 'd') return pad(rem.d, rem.d > 99 ? 3 : 2);
-    if (key === 'h' && mode === 'hms') return pad(rem.d*24 + rem.h, 2);
-    if (key === 'm' && mode === 'ms')  return pad(rem.d*24*60 + rem.h*60 + rem.m, 2);
-    return pad(rem[key], 2);
-  }
-  function sepText() { return { colon: ':', space: ' ', none: '' }[els.separator.value]; }
-
-  // ====================================================================
-  // Layout (auto-height)
-  // ====================================================================
-  const PAD_Y = 20;
-  const GAP_DL = 8; // gap between digits and labels
-  function computeHeight() {
-    const digitSize = +els.digitSize.value;
-    const labelSize = +els.labelSize.value;
-    const showLabels = els.showLabels.checked;
-    const useBoxes = (els.style.value !== 'text');
-    const padX = +els.padX.value;
-    const digitBlock = useBoxes ? (digitSize + padX) : digitSize;
-    const labelBlock = showLabels ? (GAP_DL + labelSize) : 0;
-    return Math.round(digitBlock + labelBlock + PAD_Y * 2);
-  }
-
-  // Auto-width: measure content width then add PAD_Y on each side
-  function computeAutoWidth() {
-    const tmp = document.createElement('canvas');
-    const g = tmp.getContext('2d');
-    const mode = els.units.value;
-    const keys = unitsList(mode);
-    const fontName = els.font.value;
-    const digitSize = +els.digitSize.value;
-    const weight = els.bold.value;
-    const useBoxes = (els.style.value !== 'text');
-    const padX = +els.padX.value;
-    const gap = +els.gap.value;
-    const sep = sepText();
-
-    g.font = `${weight} ${digitSize}px "${fontName}", monospace`;
-
-    let totalW;
-    if (useBoxes) {
-      // Fixed-width boxes: same logic as drawFrame
-      let maxDigitW = 0;
-      for (let i = 0; i <= 9; i++) maxDigitW = Math.max(maxDigitW, g.measureText(String(i)).width);
-      const intSec = Math.floor(previewSecondsFrac());
-      const parts = secondsToParts(intSec);
-      const maxDigitCount = Math.max(...keys.map(k => valueFor(parts, k, mode).length));
-      const segW = maxDigitW * maxDigitCount + padX * 2;
-      totalW = segW * keys.length + gap * (keys.length - 1);
-    } else {
-      // Text mode: measure actual text
-      const intSec = Math.floor(previewSecondsFrac());
-      const parts = secondsToParts(intSec);
-      const segWidths = keys.map(k => g.measureText(valueFor(parts, k, mode)).width);
-      const sepW = sep ? g.measureText(sep).width : 0;
-      totalW = segWidths.reduce((a, b) => a + b, 0);
-      if (sep) totalW += (sepW + gap) * (keys.length - 1);
-      else     totalW += gap * (keys.length - 1);
-    }
-
-    return Math.round(totalW + PAD_Y * 2);
-  }
-
-  // 1-bit alpha threshold → sentinel transparency for GIF (removes color halos)
-  function thresholdAlphaToSentinel(canvasEl, sentinelInt) {
-    const c2 = canvasEl.getContext('2d');
-    const W = canvasEl.width, H = canvasEl.height;
-    const img = c2.getImageData(0, 0, W, H);
-    const d = img.data;
-    const sR = (sentinelInt >> 16) & 0xff;
-    const sG = (sentinelInt >> 8) & 0xff;
-    const sB = sentinelInt & 0xff;
-    for (let p = 0; p < d.length; p += 4) {
-      if (d[p+3] >= 128) {
-        d[p+3] = 255;
-      } else {
-        d[p] = sR; d[p+1] = sG; d[p+2] = sB; d[p+3] = 255;
-      }
-    }
-    c2.putImageData(img, 0, 0);
-  }
-
-  // ====================================================================
-  // Frame drawing
-  // ====================================================================
-  const FLIP_DURATION = 0.5; // seconds of countdown time over which the flip plays
-
-  // Strength of the bottom-half shadow that makes the flip visible.
-  const FLIP_BOTTOM_SHADE = 'rgba(0,0,0,0.08)';
-  const FLIP_SPLIT_LINE   = 'rgba(0,0,0,0.16)';
-
-  // Draw a single flip-card digit interpolating from oldText → newText (t ∈ [0,1])
-  function drawFlipDigit(g, x, y, w, h, oldText, newText, t, opts) {
-    const { fontSpec, digitYOffset, boxBg, fg, radius } = opts;
-    const cx = x + w / 2;
-    const cy = y + h / 2;
-    const halfH = h / 2;
-
-    // Everything is clipped to the rounded card outline so dark overlays
-    // don't bleed past the rounded corners.
-    g.save();
-    roundedRect(g, x, y, w, h, radius);
-    g.clip();
-
-    // Inside the rounded clip, plain rect fills are safe.
-    const drawCard = (text) => {
-      g.fillStyle = boxBg;
-      g.fillRect(x, y, w, h);
-      g.fillStyle = fg;
-      g.font = fontSpec;
-      g.fillText(text, cx, cy + digitYOffset);
-    };
-    const shadeBottom = () => {
-      g.fillStyle = FLIP_BOTTOM_SHADE;
-      g.fillRect(x, cy, w, halfH);
-    };
-
-    // Top static half = OLD top  (light)
-    g.save();
-    g.beginPath();
-    g.rect(x, y, w, halfH);
-    g.clip();
-    drawCard(oldText);
-    g.restore();
-
-    // Bottom static half = NEW bottom  (darker — gives flip-clock contrast)
-    g.save();
-    g.beginPath();
-    g.rect(x, y + halfH, w, halfH);
-    g.clip();
-    drawCard(newText);
-    shadeBottom();
-    g.restore();
-
-    // Hard split line at the hinge
-    g.fillStyle = FLIP_SPLIT_LINE;
-    g.fillRect(x, Math.floor(cy), w, 1);
-
-    // Leaf (rotating flap). Phase 1: lower flap = OLD bottom (dark).
-    //                       Phase 2: upper flap = NEW top (light).
-    if (t < 0.5) {
-      const sy = Math.cos(t * Math.PI); // 1 → 0
-      g.save();
-      g.translate(cx, cy);
-      g.scale(1, sy);
-      g.translate(-cx, -cy);
-      g.beginPath();
-      g.rect(x, cy, w, halfH);
-      g.clip();
-      drawCard(oldText);
-      shadeBottom();          // bottom flap inherits the dark shading
-      g.fillStyle = FLIP_SPLIT_LINE;
-      g.fillRect(x, Math.floor(cy), w, 1);
-      g.restore();
-    } else if (t < 1) {
-      const sy = -Math.cos(t * Math.PI); // 0 → 1
-      g.save();
-      g.translate(cx, cy);
-      g.scale(1, sy);
-      g.translate(-cx, -cy);
-      g.beginPath();
-      g.rect(x, y, w, halfH);
-      g.clip();
-      drawCard(newText);       // top flap stays light — contrasts with the dark static bottom
-      g.fillStyle = FLIP_SPLIT_LINE;
-      g.fillRect(x, Math.floor(cy), w, 1);
-      g.restore();
-    }
-
-    g.restore(); // remove outer rounded clip
-  }
-
-  // Draw a static (non-animating) flip card with the same top/bottom shading
-  function drawStaticFlipCard(g, x, y, w, h, text, opts) {
-    const { fontSpec, digitYOffset, boxBg, fg, radius } = opts;
-    const cy = y + h / 2;
-    const halfH = h / 2;
-
-    g.save();
-    roundedRect(g, x, y, w, h, radius);
-    g.clip();
-
-    g.fillStyle = boxBg;
-    g.fillRect(x, y, w, h);
-    g.fillStyle = fg;
-    g.font = fontSpec;
-    g.fillText(text, x + w/2, cy + digitYOffset);
-
-    // Bottom half shading
-    g.fillStyle = FLIP_BOTTOM_SHADE;
-    g.fillRect(x, cy, w, halfH);
-
-    // Split line
-    g.fillStyle = FLIP_SPLIT_LINE;
-    g.fillRect(x, Math.floor(cy), w, 1);
-
-    g.restore();
-  }
-
-  // bgOverride: undefined → use settings; '' → transparent (no fill); '#xxx' → use this fill
-  // totalSec is FRACTIONAL seconds remaining (so flip mode can interpolate within a second).
-  // ss = supersampling scale (1 = normal, 2 = 2× for crisp GIF output).
-  // When ss > 1, targetCanvas must be W*ss × H*ss; caller scales down after.
-  function drawFrame(targetCanvas, totalSec, bgOverride, ss = 1) {
-    const c = targetCanvas;
-    const g = c.getContext('2d');
-    const W = c.width, H = c.height;
-
-    // Reset
-    g.clearRect(0,0,W,H);
-
-    // Background
-    let bgFill = bgOverride;
-    if (bgFill === undefined) {
-      bgFill = els.transparentBg.checked ? '' : els.bg.value;
-    }
-    if (bgFill !== '') {
-      g.fillStyle = bgFill;
-      g.fillRect(0,0,W,H);
-    }
-
-    const mode = els.units.value;
-    const keys = unitsList(mode);
-    const showLabels = els.showLabels.checked;
-    const fontName = els.font.value;
-    const digitSize = +els.digitSize.value * ss;
-    const labelSize = +els.labelSize.value * ss;
-    const weight = els.bold.value;
-    const styleVal = els.style.value;
-    const useBoxes = (styleVal !== 'text');
-    const isFlip = (styleVal === 'flip');
-    const boxRadius = +els.boxRadius.value * ss;
-    const padX = +els.padX.value * ss;
-    const gap = +els.gap.value * ss;
-    const sep = sepText();
-
-    // Decompose time
-    const intSec = Math.max(0, Math.floor(totalSec));
-    const newParts = secondsToParts(intSec);
-    // For flip mode, "old" is the previous integer second's state
-    const oldParts = secondsToParts(intSec + 1);
-    // Time elapsed since the digit last changed: 0 just changed, approaching 1 = about to change
-    const timeSinceChange = isFlip ? Math.max(0, (intSec + 1) - totalSec) : 1;
-
-    g.textBaseline = 'alphabetic';
-    g.textAlign = 'center';
-
-    g.font = `${weight} ${digitSize}px "${fontName}", monospace`;
-
-    // Visual-center offset for digits (uses real glyph metrics, not EM box)
-    const dm = g.measureText('0123456789');
-    const dAscent  = dm.actualBoundingBoxAscent  || digitSize * 0.72;
-    const dDescent = dm.actualBoundingBoxDescent || digitSize * 0.05;
-    const digitYOffset = (dAscent - dDescent) / 2;
-
-    // Fixed-width boxes: widest single digit × max digit count across all segments
-    let maxDigitW = 0;
-    for (let i = 0; i <= 9; i++) {
-      maxDigitW = Math.max(maxDigitW, g.measureText(String(i)).width);
-    }
-    const maxDigitCount = Math.max(...keys.map(k => valueFor(newParts, k, mode).length));
-    const fixedInnerW = maxDigitW * maxDigitCount;
-
-    const segWidths = keys.map(k => {
-      if (useBoxes) return fixedInnerW + padX * 2;
-      const text = valueFor(newParts, k, mode);
-      return g.measureText(text).width;
-    });
-
-    let sepW = 0;
-    if (sep && !useBoxes) {
-      sepW = g.measureText(sep).width;
-    }
-
-    // Visual-center offset for labels
-    let labelYOffset = 0;
-    if (showLabels) {
-      g.font = `500 ${labelSize}px "${fontName}", sans-serif`;
-      const lm = g.measureText('ABCDEFGHIJKLMNOP');
-      const lAscent  = lm.actualBoundingBoxAscent  || labelSize * 0.75;
-      const lDescent = lm.actualBoundingBoxDescent || labelSize * 0.05;
-      labelYOffset = (lAscent - lDescent) / 2;
-      g.font = `${weight} ${digitSize}px "${fontName}", monospace`;
-    }
-
-    let totalW = segWidths.reduce((a,b)=>a+b,0);
-    if (useBoxes) {
-      totalW += gap * (keys.length - 1);
-    } else {
-      if (sep) totalW += (sepW + gap) * (keys.length - 1);
-      else     totalW += gap * (keys.length - 1);
-    }
-
-    const padY  = PAD_Y  * ss;
-    const gapDL = GAP_DL * ss;
-    const digitBlock = useBoxes ? (digitSize + padX) : digitSize;
-    const yDigit = padY + digitBlock / 2;
-    const yLabel = padY + digitBlock + gapDL + labelSize / 2;
-    const boxTop = padY;
-    const boxH = digitBlock;
-
-    const fontSpec = `${weight} ${digitSize}px "${fontName}", monospace`;
-    const flipOpts = {
-      fontSpec,
-      digitYOffset,
-      boxBg: els.boxBg.value,
-      fg: els.fg.value,
-      radius: boxRadius
-    };
-
-    let x = (W - totalW) / 2;
-
-    for (let i=0;i<keys.length;i++){
-      const k = keys[i];
-      const newText = valueFor(newParts, k, mode);
-      const oldText = valueFor(oldParts, k, mode);
-      const w = segWidths[i];
-
-      if (isFlip) {
-        if (timeSinceChange < FLIP_DURATION && oldText !== newText) {
-          const t = timeSinceChange / FLIP_DURATION;
-          drawFlipDigit(g, x, boxTop, w, boxH, oldText, newText, t, flipOpts);
-        } else {
-          drawStaticFlipCard(g, x, boxTop, w, boxH, newText, flipOpts);
-        }
-      } else if (useBoxes) {
-        roundedRect(g, x, boxTop, w, boxH, boxRadius);
-        g.fillStyle = els.boxBg.value;
-        g.fill();
-        g.fillStyle = els.fg.value;
-        g.font = fontSpec;
-        g.fillText(newText, x + w/2, yDigit + digitYOffset);
-      } else {
-        g.fillStyle = els.fg.value;
-        g.font = fontSpec;
-        g.fillText(newText, x + w/2, yDigit + digitYOffset);
-      }
-
-      if (showLabels) {
-        g.fillStyle = els.lbl.value;
-        g.font = `500 ${labelSize}px "${fontName}", sans-serif`;
-        g.fillText(labelFor(k).toUpperCase(), x + w/2, yLabel + labelYOffset);
-      }
-
-      x += w;
-      if (i < keys.length - 1) {
-        if (!useBoxes && sep) {
-          x += gap / 2;
-          g.fillStyle = els.fg.value;
-          g.font = fontSpec;
-          g.fillText(sep, x + sepW/2, yDigit + digitYOffset);
-          x += sepW + gap / 2;
-        } else {
-          x += gap;
-        }
-      }
-    }
-  }
-
-  function roundedRect(g, x, y, w, h, r) {
-    r = Math.min(r, w/2, h/2);
-    g.beginPath();
-    g.moveTo(x+r, y);
-    g.lineTo(x+w-r, y);
-    g.quadraticCurveTo(x+w, y, x+w, y+r);
-    g.lineTo(x+w, y+h-r);
-    g.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
-    g.lineTo(x+r, y+h);
-    g.quadraticCurveTo(x, y+h, x, y+h-r);
-    g.lineTo(x, y+r);
-    g.quadraticCurveTo(x, y, x+r, y);
-    g.closePath();
-  }
-
-  // ====================================================================
-  // Preview
-  // ====================================================================
-  // For GIF generation: exact start point (date = time-to-target, duration = full value)
-  function currentStartSecondsFrac() {
-    if (MODE === 'date') {
-      const dateStr = els.targetDate.value;
-      if (!dateStr) return 0;
-      const timeStr = els.targetTime.value || '00:00';
-      const targetMs = new Date(`${dateStr}T${timeStr}`).getTime();
-      if (!targetMs) return 0;
-      return Math.max(0, (targetMs - Date.now()) / 1000);
-    } else {
-      return durationSeconds();
-    }
-  }
-  function currentStartSeconds() {
-    return Math.floor(currentStartSecondsFrac());
-  }
-
-  // Epoch reset: called whenever duration/mode changes so preview starts from full value
-  let previewEpoch = Date.now();
-  function resetPreviewEpoch() { previewEpoch = Date.now(); }
-
-  // For preview: counts down from durSec starting at the last settings change
-  function previewSecondsFrac() {
-    if (MODE === 'date') return currentStartSecondsFrac();
-    const durSec = durationSeconds();
-    if (durSec <= 0) return 0;
-    const elapsed = ((Date.now() - previewEpoch) / 1000) % durSec;
-    return durSec - elapsed;
-  }
-
-  function render() {
-    const W = computeAutoWidth();
-    const H = computeHeight();
-    canvas.width = W; canvas.height = H;
-    drawFrame(canvas, previewSecondsFrac());
-  }
-
-  // Preview loop: rAF for smooth flip animation, otherwise once per second
-  let rafId = null;
-  let lastTickedSec = -1;
-  function startTicker() {
-    if (rafId) cancelAnimationFrame(rafId);
-    function loop() {
-      if (els.style.value === 'flip') {
-        render(); // every frame — smooth flip animation in both modes
-      } else {
-        const s = Math.floor(Date.now() / 1000);
-        if (s !== lastTickedSec) { lastTickedSec = s; render(); }
-      }
-      rafId = requestAnimationFrame(loop);
-    }
-    rafId = requestAnimationFrame(loop);
-  }
-
-  // ====================================================================
-  // Panel fold — remember open/closed state in localStorage
-  // ====================================================================
-  (function () {
-    const KEY = 'ctg.fold.fonts';
-    const el = document.getElementById('foldFonts');
-    if (!el) return;
-    // Restore: open if user had it open, default closed (no 'open' attr in HTML)
-    if (localStorage.getItem(KEY) === '1') el.open = true;
-    el.addEventListener('toggle', () => {
-      localStorage.setItem(KEY, el.open ? '1' : '0');
-    });
-  })();
-
-  // ====================================================================
-  // Init
-  // ====================================================================
-  applyLang();     // sets lang button active state + renders
-  resolveTheme();  // sets html[data-theme], syncs colors, renders (PAD_Y defined here)
-  startTicker();
-
-  // ====================================================================
-  // Local / file fonts
-  // ====================================================================
-  async function loadSystemFonts() {
-    if (!('queryLocalFonts' in window)) {
-      alert(LANG==='ru'
-        ? 'Браузер не поддерживает доступ к системным шрифтам. Откройте сайт в Chrome или Edge 103+, либо загрузите файл шрифта.'
-        : "Browser doesn't support local fonts access. Use Chrome or Edge 103+, or upload a font file.");
-      return;
-    }
-    try {
-      const fonts = await window.queryLocalFonts();
-      const families = [...new Set(fonts.map(f => f.family))].sort((a, b) => a.localeCompare(b));
-      const old = els.font.querySelector('optgroup.sys-fonts');
-      if (old) old.remove();
-      const og = document.createElement('optgroup');
-      og.className = 'sys-fonts';
-      og.label = (LANG === 'ru' ? 'Системные шрифты — ' : 'System fonts — ') + families.length;
-      families.forEach(f => {
-        const opt = document.createElement('option');
-        opt.value = f; opt.textContent = f;
-        og.appendChild(opt);
-      });
-      els.font.appendChild(og);
-    } catch (e) {
-      alert((LANG==='ru' ? 'Не удалось получить доступ: ' : 'Access failed: ') + (e.message || e.name));
-    }
-  }
-
-  async function loadFontFromFile(file) {
-    try {
-      const buf = await file.arrayBuffer();
-      const fontName = file.name.replace(/\.[^.]+$/, '');
-      const ff = new FontFace(fontName, buf);
-      await ff.load();
-      document.fonts.add(ff);
-      let og = els.font.querySelector('optgroup.user-fonts');
-      if (!og) {
-        og = document.createElement('optgroup');
-        og.className = 'user-fonts';
-        og.label = LANG === 'ru' ? 'Загруженные файлы' : 'Uploaded files';
-        els.font.appendChild(og);
-      }
-      const existing = og.querySelector(`option[value="${CSS.escape(fontName)}"]`);
-      if (!existing) {
-        const opt = document.createElement('option');
-        opt.value = fontName; opt.textContent = fontName;
-        og.appendChild(opt);
-      }
-      els.font.value = fontName;
-      render();
-    } catch (e) {
-      alert((LANG==='ru' ? 'Не удалось загрузить шрифт: ' : 'Failed to load font: ') + (e.message || e.name));
-    }
-  }
-
-  $('loadSysFonts').addEventListener('click', loadSystemFonts);
-  $('loadFontFile').addEventListener('click', () => $('fontFileInput').click());
-  $('fontFileInput').addEventListener('change', e => {
-    const f = e.target.files && e.target.files[0];
-    if (f) loadFontFromFile(f);
-    e.target.value = '';
-  });
-
-
-  // ====================================================================
-  // GIF generation
-  // ====================================================================
-  let lastGifURL = null;
-
-  els.downloadGif.addEventListener('click', () => {
-    if (!lastGifURL) return;
-    const a = document.createElement('a');
-    const W = computeAutoWidth(), H = computeHeight();
-    const dur = +els.gifDuration.value;
-    a.href = lastGifURL;
-    a.download = `countdown-${W}x${H}-${dur}s.gif`;
-    document.body.appendChild(a); a.click(); a.remove();
-  });
-
-  els.generate.addEventListener('click', async () => {
-    if (typeof GIF === 'undefined') {
-      alert(LANG==='ru' ? 'Не удалось загрузить gif.js' : 'gif.js failed to load');
-      return;
-    }
-    els.generate.disabled = true;
-    els.overlay.classList.add('active');
-    setProgress(DICT[LANG].encoding, 0);
-
-    const W = computeAutoWidth(), H = computeHeight();
-    const dur = clamp(+els.gifDuration.value || 10, 2, 60);
-    const fps = +els.fps.value;
-    const totalFrames = dur * fps;
-    const frameDelayMs = Math.round(1000 / fps);
-
-    // Load gif.worker.js as blob (so it works from CDN)
-    let workerScript;
-    try {
-      const resp = await fetch('https://cdn.jsdelivr.net/npm/gif.js.optimized@1.0.1/dist/gif.worker.js');
-      workerScript = await resp.text();
-    } catch (e) {
-      alert(LANG==='ru' ? 'Не удалось загрузить gif.worker.js. Проверьте сеть.' : 'Failed to load gif.worker.js');
-      els.overlay.classList.remove('active'); els.generate.disabled = false; return;
-    }
-    const workerURL = URL.createObjectURL(new Blob([workerScript], { type: 'application/javascript' }));
-
-    const transparent = els.transparentBg.checked;
-    // Sentinel color for transparency — bright pure green that's unlikely to match user content.
-    const sentinelHex = '#00ff00';
-    const sentinelInt = 0x00ff00;
-
-    const SS = 2; // supersampling factor — render at 2× then scale down for crisp edges
-
-    const gif = new GIF({
-      workers: 2,
-      quality: 1,   // 1 = best quantization quality (was 8)
-      width: W, height: H,
-      workerScript: workerURL,
-      transparent: transparent ? sentinelInt : null,
-      background: transparent ? sentinelHex : (els.bg.value),
-      repeat: els.loopGif.checked ? 0 : -1
-    });
-
-    // High-res canvas for drawing (SS× size)
-    const fcanvas = document.createElement('canvas');
-    fcanvas.width = W * SS; fcanvas.height = H * SS;
-
-    // Final-size canvas we hand to gif.addFrame
-    const downCanvas = document.createElement('canvas');
-    downCanvas.width = W; downCanvas.height = H;
-    const dctx = downCanvas.getContext('2d');
-    dctx.imageSmoothingEnabled = true;
-    dctx.imageSmoothingQuality = 'high';
-
-    // Flip mode: frame i represents i/fps seconds of countdown (real-time).
-    // Other modes: frame i represents i full seconds (existing behavior).
-    const isFlip = els.style.value === 'flip';
-    const startSec = isFlip ? currentStartSecondsFrac() : currentStartSeconds();
-    const secPerFrame = isFlip ? (1 / fps) : 1;
-
-    for (let i = 0; i < totalFrames; i++) {
-      const sec = Math.max(0, startSec - i * secPerFrame);
-      // Draw at SS× resolution
-      drawFrame(fcanvas, sec, transparent ? '' : els.bg.value, SS);
-      // Scale down to output resolution
-      dctx.clearRect(0, 0, W, H);
-      dctx.drawImage(fcanvas, 0, 0, W, H);
-      if (transparent) thresholdAlphaToSentinel(downCanvas, sentinelInt);
-      gif.addFrame(downCanvas, { copy: true, delay: frameDelayMs });
-      if (i % 4 === 0) {
-        const tpl = DICT[LANG].preparing.replace('%1', i+1).replace('%2', totalFrames);
-        setProgress(tpl, (i/totalFrames)*0.5);
-        await new Promise(r => setTimeout(r, 0));
-      }
-    }
-
-    gif.on('progress', p => setProgress(DICT[LANG].encoding, 0.5 + p*0.5));
-
-    gif.on('finished', blob => {
-      if (lastGifURL) URL.revokeObjectURL(lastGifURL);
-      lastGifURL = URL.createObjectURL(blob);
-      els.gifPreview.src = lastGifURL;
-      const meta = DICT[LANG].gifMeta
-        .replace('%1', W).replace('%2', H)
-        .replace('%3', totalFrames).replace('%4', (blob.size/1024).toFixed(1));
-      els.gifMeta.textContent = meta;
-      els.result.classList.add('show');
-      URL.revokeObjectURL(workerURL);
-
-      setProgress(DICT[LANG].done, 1);
-      setTimeout(() => {
-        els.overlay.classList.remove('active');
-        els.generate.disabled = false;
-      }, 350);
-    });
-
-    setProgress(DICT[LANG].encoding, 0.5);
-    gif.render();
-  });
-
-  function setProgress(text, p) {
-    els.overlayText.textContent = text;
-    els.overlayProg.style.width = (clamp(p,0,1)*100).toFixed(1) + '%';
-  }
-
-  // ====================================================================
-  // Logout
-  // ====================================================================
-  $('logoutBtn').addEventListener('click', async () => {
-    try { await sb.auth.signOut(); } catch (_) {}
-    window.location.replace('login.html');
-  });
-
-}
+  applyLandingLang();
 </script>
 
-<div class="ver-badge">v3.0</div>
+<script>
+  // All "Попробовать" buttons open the generator — no sign-in, no payment.
+  document.querySelectorAll('.btn-cta')
+    .forEach(b => b.addEventListener('click', () => { location.href = 'app.html'; }));
+</script>
+
 <style>
-  .ver-badge{
-    position:fixed;bottom:14px;left:18px;z-index:100;
-    font-size:11px;font-weight:600;letter-spacing:.06em;
-    color:var(--muted-2);opacity:.55;
-    pointer-events:none;user-select:none;
-  }
+  /* ===== Gradient reveal (hill) — перенесено из портфолио (hill.js / hill.css) =====
+     Холст с темнотой фиксирован под содержимым и поверх фона страницы. */
+  .hill{position:fixed;left:-60px;top:-60px;width:calc(100% + 120px);height:calc(100% + 120px);
+        filter:blur(18px);pointer-events:none;z-index:1;visibility:hidden}
+  /* холм накрывает блоки над тёмным участком (видео), а содержимое тёмного блока и подвал — поверх холма */
+  .has-hill .features-block,.has-hill .bottom-section{z-index:2}
+  /* статичный градиент блока возможностей заменяет холм; без скрипта остаётся прежний фон */
+  .has-hill .features-block{background:transparent;border-radius:0}
+  .has-hill .feat-group h3{color:#fff !important}
+  /* шапка закреплена: на тёмном фоне под ней логотип и кнопки светлые (см. updateHeaderTone) */
+  .header .logo,.lang-switch,.lang-switch button,.btn-login{transition:color .2s,background-color .2s,border-color .2s}
+  .on-dark-l .header .logo{color:#fff}
+  .on-dark-r .lang-switch{border-color:#fff}
+  .on-dark-r .lang-switch button{color:#fff}
+  .on-dark-r .lang-switch button.active{background:#fff;color:#160b22}
+  .on-dark-r .btn-login{border-color:#fff !important;color:#fff !important}
 </style>
-</body>
-</html>
+<script>
+// Переход в тёмный и обратно («gradient reveal»): при прокрутке к списку возможностей из светлой страницы
+// поднимается мягкий холм и разрастается, пока тёмная сердцевина не закроет экран. После блока с ценой
+// темнота уходит вверх, и подвал входит уже на светлом. Рисуем в четверть размера и размываем фильтром.
+(function () {
+  var start = document.querySelector('.feat-heading');      // с него начинается тёмный участок
+  var tail  = document.querySelector('.features-bottom');   // последний элемент на тёмном
+  var next  = document.querySelector('.bottom-section');    // первый светлый блок после него
+  var title = start;                                        // белый заголовок проявляется уже на тёмном
+  if (!start || !tail || !next) return;
+  var canvas = document.createElement('canvas');
+  var ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  canvas.className = 'hill';
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.insertBefore(canvas, document.body.firstChild);
+  document.documentElement.classList.add('has-hill');
+
+  var PAD = 60, SCALE = 0.25, BANDS = 14, CORE = 0.45;
+  // белый страницы → лаванда → фиолетовый бренда (#9797F9) → тёмно-фиолетовый → почти чёрный
+  var STOPS = [[0, [255, 255, 255]], [0.2, [214, 212, 253]], [0.42, [151, 151, 249]], [0.7, [48, 40, 92]], [1, [10, 9, 16]]];
+  function ramp(t) {
+    for (var i = 1; i < STOPS.length; i++) if (t <= STOPS[i][0]) {
+      var a = STOPS[i - 1], b = STOPS[i], k = (t - a[0]) / (b[0] - a[0]);
+      return 'rgb(' + [0, 1, 2].map(function (n) { return Math.round(a[1][n] + (b[1][n] - a[1][n]) * k); }).join(',') + ')';
+    }
+    return 'rgb(10,9,16)';
+  }
+  var COLORS = [];
+  for (var c = 0; c < BANDS; c++) COLORS.push(ramp((c + 1) / BANDS));
+
+  function clamp01(v) { return Math.min(1, Math.max(0, v)); }
+  var w = 0, h = 0, vw = 0, vh = 0;
+  function size() {
+    w = canvas.offsetWidth; h = canvas.offsetHeight; vw = w - PAD * 2; vh = h - PAD * 2;
+    canvas.width = Math.ceil(w * SCALE); canvas.height = Math.ceil(h * SCALE);
+    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+  }
+  // заливает область между краем холста (base) и кривой edge(x)
+  function shape(base, edge, color) {
+    var steps = 48, i, x;
+    ctx.beginPath(); ctx.moveTo(0, base);
+    for (i = 0; i <= steps; i++) { x = w * i / steps; ctx.lineTo(x, edge(x)); }
+    ctx.lineTo(w, base); ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+  }
+  function wide() { return Math.max(vw, vh * 0.9); }
+  function bump(x, center, spread) { var u = (x - center) / spread; return Math.exp(-u * u); }
+
+  // подъём, p от 0 до 1: все полосы — один холм, нарисованный чуть меньше; по мере роста плечи выравниваются
+  function rise(p, center) {
+    var amp = vh * 0.75 * (1 - Math.pow(1 - Math.min(1, p * 1.6), 3)) * (1 - 0.6 * p);
+    var floor = (vh + PAD * 2) / CORE * Math.pow(p, 2.2);
+    var spread = wide() * (0.16 + 0.55 * p);
+    COLORS.forEach(function (color, i) {
+      var s = 1 - (i / (BANDS - 1)) * (1 - CORE);
+      shape(h, function (x) { return h - s * (floor + amp * bump(x, center, spread)); }, color);
+    });
+  }
+  // уход вверх: темнота висит сверху, low — где по высоте экрана низ внешней полосы
+  function leave(low, center) {
+    var bulge = vh * 0.15, depth = vh * 0.2, spread = wide() * 0.38;
+    COLORS.forEach(function (color, i) {
+      var shift = (i / (BANDS - 1)) * depth;
+      shape(0, function (x) { return PAD + low - bulge - shift + bulge * bump(x, center, spread); }, color);
+    });
+  }
+
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var mouse = 0.5, lean = 0.5, frame = 0, last = '';
+  function draw() {
+    frame = 0;
+    var p = clamp01((vh - start.getBoundingClientRect().top) / (vh * 0.75));
+    var full = vh * 1.35 + PAD;                            // при таком low темнота закрывает весь экран
+    // уход привязан к низу тёмного блока: самая тёмная полоса всегда на 48px ниже последнего элемента,
+    // поэтому карточки и кнопка не остаются на белом; светлый край идёт следом, до подвала
+    var low = tail.getBoundingClientRect().bottom + 48 + vh * 0.35 - PAD;
+
+    lean += (mouse - lean) * 0.12;                         // вершина холма чуть тянется за курсором
+    var center = PAD + vw * (0.5 + (still ? 0 : (lean - 0.5) * 0.16 * (1 - p)));
+    var leaving = low < full;
+    var key = leaving ? 'l' + Math.round(low) : 'r' + p.toFixed(3) + ':' + Math.round(center);
+    if (key !== last) {
+      last = key;
+      var visible = leaving ? low > -PAD : p > 0.001;
+      canvas.style.visibility = visible ? 'visible' : 'hidden';
+      ctx.clearRect(0, 0, w, h);
+      if (visible) {
+        if (leaving) leave(low, center);
+        else if (p >= 0.999) { ctx.fillStyle = COLORS[BANDS - 1]; ctx.fillRect(0, 0, w, h); }
+        else rise(p, center);
+      }
+    }
+    // белый заголовок «Что умеет GIFGAV» проявляется уже на тёмном
+    if (title) title.style.opacity = leaving ? '' : clamp01((p - 0.35) / 0.3).toFixed(3);
+    if (window.updateHeaderTone) window.updateHeaderTone();
+    if (!leaving && p > 0.001 && p < 0.999 && Math.abs(mouse - lean) > 0.002) request();
+  }
+  function request() { if (!frame) frame = requestAnimationFrame(draw); }
+
+  window.addEventListener('scroll', request, { passive: true });
+  window.addEventListener('resize', function () { size(); last = ''; request(); });
+  window.addEventListener('load', function () { last = ''; request(); });
+  if (!still) window.addEventListener('mousemove', function (e) { mouse = e.clientX / window.innerWidth; request(); }, { passive: true });
+  size();
+  draw();
+})();
+</script>
+
+<script>
+// Шапка подстраивается под фон под ней, чтобы всегда читаться.
+// Цвет фона в точке под шапкой берём из того, что там сейчас: холст тёмной волны (если на нём что-то есть),
+// иначе градиент первого экрана (.bg-black — считаем по его точкам), иначе белая страница.
+// Темнее середины по яркости → класс on-dark (белые логотип и кнопки).
+(function () {
+  var header = document.querySelector('.header');
+  var hero = document.querySelector('.bg-black');
+  if (!header) return;
+  var root = document.documentElement;
+  var STOPS = null;
+  function parseStops() {
+    // «#RRGGBB N%» из linear-gradient — те же точки, что в CSS .bg-black
+    var bg = hero ? getComputedStyle(hero).backgroundImage : '';
+    var list = [], re = /rgba?\((\d+),\s*(\d+),\s*(\d+)[^)]*\)\s+([\d.]+)%/g, m;
+    while ((m = re.exec(bg))) list.push([+m[4] / 100, +m[1], +m[2], +m[3]]);
+    return list;
+  }
+  function heroColor(t) {
+    if (!STOPS) STOPS = parseStops();
+    if (!STOPS.length) return null;
+    if (t <= STOPS[0][0]) return STOPS[0].slice(1);
+    for (var i = 1; i < STOPS.length; i++) if (t <= STOPS[i][0]) {
+      var a = STOPS[i - 1], b = STOPS[i], k = (t - a[0]) / Math.max(1e-6, b[0] - a[0]);
+      return [1, 2, 3].map(function (n) { return a[n] + (b[n] - a[n]) * k; });
+    }
+    return STOPS[STOPS.length - 1].slice(1);
+  }
+  function hillColor(x, y) {
+    var c = document.querySelector('canvas.hill');
+    if (!c || c.style.visibility !== 'visible' || !c.width) return null;
+    var r = c.getBoundingClientRect();
+    var px = Math.floor((x - r.left) * c.width / r.width), py = Math.floor((y - r.top) * c.height / r.height);
+    if (px < 0 || py < 0 || px >= c.width || py >= c.height) return null;
+    var d = c.getContext('2d').getImageData(px, py, 1, 1).data;
+    return d[3] > 127 ? [d[0], d[1], d[2]] : null;
+  }
+  // тёмный элемент, который может оказаться под шапкой: видео
+  var DARK = [];   // видео в окне браузера светлое — тёмных элементов под шапкой нет
+  function darkElementAt(x, y) {
+    for (var i = 0; i < DARK.length; i++) {
+      var r = DARK[i].getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return [30, 26, 46];
+    }
+    return null;
+  }
+  function colorAt(x, y) {
+    var c = hillColor(x, y) || darkElementAt(x, y);
+    if (c) return c;
+    if (hero) {
+      var r = hero.getBoundingClientRect();
+      if (y >= r.top && y <= r.bottom) { c = heroColor((y - r.top) / r.height); if (c) return c; }
+    }
+    return [255, 255, 255];
+  }
+  var frame = 0;
+  function update() {
+    frame = 0;
+    var h = header.getBoundingClientRect();
+    var y = h.top + h.height / 2;
+    // смотрим по краям шапки: слева логотип, справа кнопки
+    // по фону под самими элементами: под концом логотипа и под переключателем языка
+    var lg = header.querySelector('.logo'), ls = header.querySelector('.lang-switch');
+    var lr = lg ? lg.getBoundingClientRect() : null, sr = ls ? ls.getBoundingClientRect() : null;
+    var a = colorAt(lr ? lr.right - 24 : h.left + 80, y), b = colorAt(sr ? sr.left + 24 : h.right - 100, y);
+    var lum = function (c) { return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255; };
+    // логотип и кнопки смотрят каждый на свой фон
+    root.classList.toggle('on-dark-l', lum(a) < 0.5);
+    root.classList.toggle('on-dark-r', lum(b) < 0.5);
+    root.classList.toggle('on-dark', lum(a) < 0.5 && lum(b) < 0.5);
+  }
+  window.updateHeaderTone = function () { if (!frame) frame = requestAnimationFrame(update); };
+  window.addEventListener('scroll', window.updateHeaderTone, { passive: true });
+  window.addEventListener('resize', function () { STOPS = null; window.updateHeaderTone(); });
+  window.addEventListener('load', window.updateHeaderTone);
+  update();
+})();
+</script>
+
+<script>
+// Логотип в шапке — наверх страницы (плавно; без анимации при «уменьшить движение»)
+(function () {
+  var logo = document.querySelector('.header .logo');
+  if (!logo) return;
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function up() { window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); }
+  logo.addEventListener('click', up);
+  logo.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); up(); } });
+})();
+</script>
+</body></html>
