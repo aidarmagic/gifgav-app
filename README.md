@@ -77,4 +77,4 @@ Bug reports and ideas are welcome in [Issues](https://github.com/aidarmagic/gifg
 
 ## License
 
-The code is under the [MIT](LICENSE) license. The SF Pro Display fonts in `assets/fonts` belong to Apple and are not covered by it.
+The code is under the [MIT](LICENSE) license.
