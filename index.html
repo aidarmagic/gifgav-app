@@ -498,6 +498,8 @@
   }
   .btn-support svg { color: #FF5A8A; }
   .btn-support:hover { transform: translateY(-1px); }
+  .btn-support.kofi { background: #72a4f2; }
+  .btn-support.kofi svg { color: #fff; }
   .btn-login-footer {
     width: 109px;
     height: 48px;
@@ -657,7 +659,11 @@
       <div class="footer-actions">
         <a class="btn-support" id="supportLink" href="#" target="_blank" rel="noopener">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
-          <span data-i18n="support">Поддержать автора</span>
+          <span data-i18n="support">Поддержать на Boosty</span>
+        </a>
+        <a class="btn-support kofi" id="kofiLink" href="#" target="_blank" rel="noopener">
+          <svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path d="M17 4.5h1.4a3.6 3.6 0 0 1 0 7.2H17" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M1 2h16.2v9.6a5 5 0 0 1-5 5H6a5 5 0 0 1-5-5z" fill="currentColor"/><path transform="translate(4.1 3.4) scale(.42)" fill="#FF5E5B" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
+          <span data-i18n="supportKofi">Поддержать на Ko-fi</span>
         </a>
         <a class="btn-login-footer" href="app.html" style="text-align: center; text-decoration:none" data-i18n="login">Открыть</a>
       </div>
@@ -694,18 +700,21 @@
   // ===== Контакты автора: поменять здесь =====
   var CONTACTS = {
     telegram: 'aidarmagic',               // ник без @
-    boosty: 'aidarmagic'                  // ник на Boosty: кнопка ведёт на boosty.to/<ник>/donate
+    boosty: 'aidarmagic',                 // ник на Boosty: кнопка ведёт на boosty.to/<ник>/donate
+    kofi: 'aidarmagic'                    // ник на Ko-fi: кнопка ведёт на ko-fi.com/<ник>
   };
   (function () {
     var tg = document.getElementById('tgLink'), sp = document.getElementById('supportLink');
     if (tg) { tg.href = 'https://t.me/' + CONTACTS.telegram; document.getElementById('tgHandle').textContent = '@' + CONTACTS.telegram; }
     if (sp && CONTACTS.boosty) sp.href = 'https://boosty.to/' + CONTACTS.boosty + '/donate';
+    var kf = document.getElementById('kofiLink');
+    if (kf && CONTACTS.kofi) kf.href = 'https://ko-fi.com/' + CONTACTS.kofi;
   })();
   var LDICT = {
     ru: {
       bwTitle: 'gifgav — генератор gif-таймеров',
       login:'Открыть',
-      support:'Поддержать автора',
+      support:'Поддержать на Boosty', supportKofi:'Поддержать на Ko-fi',
       heroTitle:'Сгенерируй бесплатно свой <span class="nw">GIF-таймер</span><br>для&nbsp;писем, сайтов и&nbsp;прочее',
       tryBtn:'Попробовать',
       card1Title:'No-code сервис', card1Desc:'Настройте и кастомизируйте GIF-таймер за 1 минуту под свою задачу',
@@ -732,7 +741,7 @@
     en: {
       bwTitle: 'gifgav — countdown gif generator',
       login:'Open app',
-      support:'Support the author',
+      support:'Support on Boosty', supportKofi:'Support on Ko-fi',
       heroTitle:'Generate your <span class="nw">GIF timer</span> for&nbsp;free<br>for&nbsp;emails, sites and&nbsp;more',
       tryBtn:'Try it',
       card1Title:'No-code service', card1Desc:'Set up and customize a GIF timer in a minute for your needs',
